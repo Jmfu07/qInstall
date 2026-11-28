@@ -308,8 +308,13 @@ if (window.chrome && window.chrome.webview) {
       case 'selfUpdateStatus':
         state.env.selfUpdate = msg.selfUpdate || null;
         updateEnvHeader();
-        if (msg.userInitiated && state.env.selfUpdate && state.env.selfUpdate.available) {
-          openSelfUpdateModal();
+        if (state.env.selfUpdate && state.env.selfUpdate.available) {
+          if (msg.userInitiated) {
+            openSelfUpdateModal();
+          } else if (!window.__qinstallSelfUpdatePrompted && !state.isBusy) {
+            window.__qinstallSelfUpdatePrompted = true;
+            openSelfUpdateModal();
+          }
         }
         break;
       case 'networkUpdate': {

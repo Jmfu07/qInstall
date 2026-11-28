@@ -8,8 +8,8 @@ using Microsoft.Web.WebView2.Core;
 
 [assembly: AssemblyTitle("qInstall")]
 [assembly: AssemblyProduct("qInstall")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 
 namespace Qinstall
 {

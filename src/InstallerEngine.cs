@@ -912,6 +912,13 @@ namespace Qinstall
                 return MakeResult(app, InstallStatus.Success, "Desinstalada correctamente (herramienta portable)");
             }
 
+            // 1b. Desinstalacion nativa de Microsoft Office Click-to-Run via ODT (office\setup.exe /configure) + respaldo OfficeClickToRun.exe
+            if (IsOfficeClickToRunApp(app))
+            {
+                InstallResult officeRes = await TryUninstallOfficeClickToRunAsync(app, silent);
+                if (officeRes != null) return officeRes;
+            }
+
             // 2. Intentar desinstalacion directa por ID de Winget SIN forzar --source (funciona con winget, msstore y paquetes locales)
             int lastCode = -1;
             if (src == "winget" && !string.IsNullOrWhiteSpace(app.Target))
@@ -989,6 +996,195 @@ namespace Qinstall
 
             EmitLog(string.Format("[X] No se pudo desinstalar {0} (codigo {1}).", app.Name, lastCode));
             return MakeResult(app, InstallStatus.Failed, "No se pudo desinstalar automaticamente (codigo " + lastCode + ")");
+        }
+
+        private static bool IsOfficeClickToRunApp(AppItem app)
+        {
+            if (app == null) return false;
+            string id = (app.Id ?? string.Empty).Trim().ToLowerInvariant();
+            string target = (app.Target ?? string.Empty).Trim().ToLowerInvariant();
+            if (id.StartsWith("office20", StringComparison.OrdinalIgnoreCase)) return true;
+            if (target.EndsWith("office\\setup.exe", StringComparison.OrdinalIgnoreCase) ||
+                target.EndsWith("office/setup.exe", StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        public static string BuildOfficeRemoveXml(AppItem app, string installedReleaseIds, bool silent)
+        {
+            string args = ((app != null ? app.SilentArgs : null) ?? string.Empty).ToLowerInvariant();
+            string id = ((app != null ? app.Id : null) ?? string.Empty).ToLowerInvariant();
+            string yearToken = string.Empty;
+            if (args.IndexOf("office2024", StringComparison.Ordinal) >= 0 || id == "office2024") yearToken = "2024";
+            else if (args.IndexOf("office2021", StringComparison.Ordinal) >= 0 || id == "office2021") yearToken = "2021";
+            else if (args.IndexOf("office2019", StringComparison.Ordinal) >= 0 || id == "office2019") yearToken = "2019";
+            else if (args.IndexOf("office2016", StringComparison.Ordinal) >= 0 || id == "office2016") yearToken = "2016";
+
+            List<string> toRemove = new List<string>();
+            if (!string.IsNullOrWhiteSpace(installedReleaseIds))
+            {
+                string[] parts = installedReleaseIds.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    string pid = parts[i].Trim();
+                    if (string.IsNullOrEmpty(pid)) continue;
+                    bool match = false;
+                    if (yearToken == "2024" || yearToken == "2021" || yearToken == "2019")
+                    {
+                        match = pid.IndexOf(yearToken, StringComparison.OrdinalIgnoreCase) >= 0;
+                    }
+                    else if (yearToken == "2016")
+                    {
+                        match = pid.IndexOf("2016", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                string.Equals(pid, "ProPlusRetail", StringComparison.OrdinalIgnoreCase) ||
+                                string.Equals(pid, "StandardRetail", StringComparison.OrdinalIgnoreCase);
+                    }
+                    else
+                    {
+                        match = true;
+                    }
+                    if (match && !toRemove.Contains(pid)) toRemove.Add(pid);
+                }
+            }
+
+            StringBuilder xml = new StringBuilder();
+            xml.AppendLine("<Configuration>");
+            if (toRemove.Count > 0)
+            {
+                xml.AppendLine("  <Remove>");
+                for (int i = 0; i < toRemove.Count; i++)
+                {
+                    xml.AppendLine("    <Product ID=\"" + toRemove[i] + "\">");
+                    xml.AppendLine("      <Language ID=\"MatchInstalled\" />");
+                    xml.AppendLine("    </Product>");
+                }
+                xml.AppendLine("  </Remove>");
+            }
+            else
+            {
+                xml.AppendLine("  <Remove All=\"TRUE\" />");
+            }
+            xml.AppendLine("  <Display Level=\"" + (silent ? "None" : "Full") + "\" AcceptEULA=\"TRUE\" />");
+            xml.AppendLine("  <Property Name=\"FORCEAPPSHUTDOWN\" Value=\"TRUE\" />");
+            xml.AppendLine("</Configuration>");
+            return xml.ToString();
+        }
+
+        private async Task<InstallResult> TryUninstallOfficeClickToRunAsync(AppItem app, bool silent)
+        {
+            string releaseIds = ReadOfficeReleaseIds();
+            string xmlContent = BuildOfficeRemoveXml(app, releaseIds, silent);
+            string tempXml = Path.Combine(Path.GetTempPath(), "qinstall_remove_office_" + Guid.NewGuid().ToString("N").Substring(0, 6) + ".xml");
+            int lastCode = -1;
+
+            try
+            {
+                File.WriteAllText(tempXml, xmlContent, new UTF8Encoding(false));
+
+                // Capa 1: Office Deployment Tool (office\setup.exe /configure <remove.xml>) — funciona 100% offline y elimina ProPlus + Visio + Project
+                string setupPath = ResolveLocalPath((app.Target ?? string.Empty).Trim());
+                if (string.IsNullOrEmpty(setupPath) || !File.Exists(setupPath))
+                {
+                    setupPath = Path.Combine(AppCatalog.GetAppBaseDirectory(), "office", "setup.exe");
+                }
+
+                if (File.Exists(setupPath))
+                {
+                    EmitLog("[*] Desinstalando Microsoft Office con Office Deployment Tool (FORCEAPPSHUTDOWN=TRUE)...");
+                    StringBuilder odtOut = new StringBuilder();
+                    int odtCode = await RunProcessAsync(setupPath, "/configure \"" + tempXml + "\"", odtOut, true, true);
+                    if (_cancelRequested) return MakeResult(app, InstallStatus.Cancelled, "Desinstalacion cancelada");
+                    lastCode = odtCode;
+
+                    if (odtCode == 0 || odtCode == 3010)
+                    {
+                        await Task.Delay(1500);
+                        HashSet<string> check = await DetectInstalledAppKeysAsync(new List<AppItem> { app });
+                        string key = (app.Id ?? app.Name ?? string.Empty) + "|" + (app.Target ?? string.Empty);
+                        if (!check.Contains(key))
+                        {
+                            EmitLog("[OK] " + app.Name + " desinstalado correctamente via Office Deployment Tool.");
+                            return MakeResult(app, InstallStatus.Success, odtCode == 3010 ? "Desinstalado (puede requerir reinicio)" : "Desinstalado correctamente");
+                        }
+                    }
+                    else
+                    {
+                        EmitLog("[!] Office Deployment Tool devolvio codigo " + odtCode + "; probando OfficeClickToRun.exe...");
+                    }
+                }
+
+                // Capa 2: Invocacion directa a OfficeClickToRun.exe (sin depender de office\setup.exe)
+                string[] c2rCandidates = new[]
+                {
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles), @"Microsoft Shared\ClickToRun\OfficeClickToRun.exe"),
+                    @"C:\Program Files\Common Files\Microsoft Shared\ClickToRun\OfficeClickToRun.exe",
+                    @"C:\Program Files (x86)\Common Files\Microsoft Shared\ClickToRun\OfficeClickToRun.exe"
+                };
+                string c2rExe = string.Empty;
+                for (int i = 0; i < c2rCandidates.Length; i++)
+                {
+                    if (!string.IsNullOrEmpty(c2rCandidates[i]) && File.Exists(c2rCandidates[i]))
+                    {
+                        c2rExe = c2rCandidates[i];
+                        break;
+                    }
+                }
+
+                if (!string.IsNullOrEmpty(c2rExe) && !string.IsNullOrWhiteSpace(releaseIds))
+                {
+                    string[] parts = releaseIds.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                    string culture = "es-es";
+                    try
+                    {
+                        using (RegistryKey rk = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Office\ClickToRun\Configuration"))
+                        {
+                            if (rk != null)
+                            {
+                                string c = rk.GetValue("ClientCulture") as string;
+                                if (!string.IsNullOrWhiteSpace(c)) culture = c.Trim();
+                            }
+                        }
+                    }
+                    catch { }
+
+                    for (int i = 0; i < parts.Length; i++)
+                    {
+                        string pid = parts[i].Trim();
+                        if (string.IsNullOrEmpty(pid)) continue;
+                        if (xmlContent.IndexOf("ID=\"" + pid + "\"", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            xmlContent.IndexOf("All=\"TRUE\"", StringComparison.OrdinalIgnoreCase) < 0)
+                        {
+                            continue;
+                        }
+                        string c2rArgs = string.Format(
+                            "scenario=install scenariosubtype=ARP sourcetype=None productstoremove={0}.16_{1}_x-none culture={1} version.16=16.0 DisplayLevel={2} forceappshutdown=true",
+                            pid, culture, silent ? "False" : "True");
+                        EmitLog("[*] Removiendo producto Click-to-Run: " + pid + "...");
+                        StringBuilder c2rOut = new StringBuilder();
+                        lastCode = await RunProcessAsync(c2rExe, c2rArgs, c2rOut);
+                        if (_cancelRequested) return MakeResult(app, InstallStatus.Cancelled, "Desinstalacion cancelada");
+                    }
+
+                    await Task.Delay(1500);
+                    HashSet<string> check2 = await DetectInstalledAppKeysAsync(new List<AppItem> { app });
+                    string key2 = (app.Id ?? app.Name ?? string.Empty) + "|" + (app.Target ?? string.Empty);
+                    if (!check2.Contains(key2))
+                    {
+                        EmitLog("[OK] " + app.Name + " desinstalado correctamente via OfficeClickToRun.exe.");
+                        return MakeResult(app, InstallStatus.Success, "Desinstalado correctamente");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                EmitLog("[!] Error en desinstalador dedicado de Office: " + ex.Message);
+            }
+            finally
+            {
+                TryDeleteFile(tempXml);
+            }
+
+            // Dejar continuar al respaldo de Registro si aun quedo algun rastro
+            return null;
         }
 
         private async Task<int> TryWingetUninstallByIdAsync(string packageId, bool silent, bool allowAllVersions)
@@ -2926,12 +3122,14 @@ namespace Qinstall
                     return true;
                 }
 
-                // Respaldo para unidades FAT32 que bloquean renombrar un .exe en uso: script PowerShell que espera el cierre y relanza
+                // Respaldo para unidades FAT32/exFAT o pendrives USB que bloquean renombrar un .exe en uso: script PowerShell que espera el cierre, reintenta copia y relanza
                 int myPid = Process.GetCurrentProcess().Id;
                 string psSwap = string.Format(
                     "Wait-Process -Id {0} -Timeout 15 -ErrorAction SilentlyContinue; " +
-                    "Start-Sleep -Milliseconds 400; " +
-                    "Copy-Item -Path '{1}' -Destination '{2}' -Force; " +
+                    "for ($i = 0; $i -lt 5; $i++) {{ " +
+                    "  Start-Sleep -Milliseconds 500; " +
+                    "  try {{ Copy-Item -Path '{1}' -Destination '{2}' -Force -ErrorAction Stop; break }} catch {{ }} " +
+                    "}}; " +
                     "Remove-Item -Path '{3}' -Recurse -Force -ErrorAction SilentlyContinue; " +
                     "Start-Process -FilePath '{2}' -WorkingDirectory '{4}'",
                     myPid,

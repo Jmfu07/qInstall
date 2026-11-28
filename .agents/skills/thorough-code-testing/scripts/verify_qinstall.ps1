@@ -130,6 +130,16 @@ try {
       Fail "InstallerEngine.ParseWingetUpgradeOutput failed contract check (count=$($parsedUpds.Count))"
     }
 
+    # 3b-3. Verify BuildOfficeRemoveXml removes ProPlus + Visio + Project for Office 2024 with FORCEAPPSHUTDOWN
+    $buildOffXml = $engType.GetMethod('BuildOfficeRemoveXml', [System.Reflection.BindingFlags]'Public,Static')
+    $off2024 = $null; foreach ($a in $defCat.Apps) { if ($a.Id -eq 'office2024') { $off2024 = $a; break } }
+    $offXml = $buildOffXml.Invoke($null, @($off2024, 'ProPlus2024Volume,VisioPro2024Volume,ProjectPro2024Volume', $true))
+    if ($offXml.Contains('ID="ProPlus2024Volume"') -and $offXml.Contains('ID="VisioPro2024Volume"') -and $offXml.Contains('FORCEAPPSHUTDOWN') -and $offXml.Contains('Level="None"')) {
+      Pass "InstallerEngine.BuildOfficeRemoveXml generated clean ODT removal XML for Office 2024"
+    } else {
+      Fail "InstallerEngine.BuildOfficeRemoveXml failed contract check"
+    }
+
     # 3c. Verify AppCatalog.CreateDefault
     $catType = $asm.GetType('Qinstall.AppCatalog')
     $defCat = $catType.GetMethod('CreateDefault').Invoke($null, $null)
