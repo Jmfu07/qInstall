@@ -45,7 +45,7 @@ namespace Qinstall
 
     public class InstallerEngine
     {
-        public const string CurrentAppVersion = "1.1.0";
+        public const string CurrentAppVersion = "1.1.1";
         public const string GithubRepoSlug = "Jmfu07/qInstall";
 
         private static readonly object _wingetResolveLock = new object();
@@ -3010,6 +3010,67 @@ namespace Qinstall
             });
         }
 
+        public static string UpdatePendingMarkerPath()
+        {
+            return Path.Combine(AppCatalog.GetAppBaseDirectory(), "local", "update.pending");
+        }
+
+        public static void LogUpdate(string message)
+        {
+            try
+            {
+                string dir = Path.Combine(AppCatalog.GetAppBaseDirectory(), "local");
+                Directory.CreateDirectory(dir);
+                string logPath = Path.Combine(dir, "update.log");
+                try
+                {
+                    FileInfo fi = new FileInfo(logPath);
+                    if (fi.Exists && fi.Length > 256 * 1024) fi.Delete();
+                }
+                catch { }
+                File.AppendAllText(logPath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " [v" + CurrentAppVersion + "] " + message + Environment.NewLine, Encoding.UTF8);
+            }
+            catch { }
+        }
+
+        // Script oculto: espera a que este proceso termine, (opcional) copia el nuevo exe, lanza qInstall y,
+        // si la nueva version se cierra antes de confirmar el arranque (marcador update.pending aun presente), restaura el .old.
+        private static string BuildRelaunchScript(int pid, string sourceExe, string targetExe, string oldExe, string marker, string workDir, string stageRoot)
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append("Wait-Process -Id " + pid + " -Timeout 30 -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800; ");
+            if (!string.IsNullOrEmpty(sourceExe))
+            {
+                sb.Append("for ($i = 0; $i -lt 8; $i++) { try { Copy-Item -LiteralPath '" + Q(sourceExe) + "' -Destination '" + Q(targetExe) + "' -Force -ErrorAction Stop; break } catch { Start-Sleep -Milliseconds 700 } }; ");
+            }
+            sb.Append("$p = Start-Process -FilePath '" + Q(targetExe) + "' -WorkingDirectory '" + Q(workDir) + "' -PassThru; ");
+            sb.Append("Start-Sleep -Seconds 14; ");
+            sb.Append("if ($p.HasExited -and (Test-Path -LiteralPath '" + Q(marker) + "') -and (Test-Path -LiteralPath '" + Q(oldExe) + "')) { ");
+            sb.Append("Copy-Item -LiteralPath '" + Q(oldExe) + "' -Destination '" + Q(targetExe) + "' -Force; ");
+            sb.Append("Remove-Item -LiteralPath '" + Q(marker) + "' -Force -ErrorAction SilentlyContinue; ");
+            sb.Append("Add-Content -LiteralPath '" + Q(Path.Combine(Path.GetDirectoryName(marker), "update.log")) + "' -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' [ROLLBACK] La nueva version no arranco; se restauro la anterior.'); ");
+            sb.Append("Start-Process -FilePath '" + Q(targetExe) + "' -WorkingDirectory '" + Q(workDir) + "' } ");
+            if (!string.IsNullOrEmpty(stageRoot))
+            {
+                sb.Append("; Remove-Item -LiteralPath '" + Q(stageRoot) + "' -Recurse -Force -ErrorAction SilentlyContinue");
+            }
+            return sb.ToString();
+        }
+
+        private static string Q(string v)
+        {
+            return (v ?? string.Empty).Replace("'", "''");
+        }
+
+        private static void StartHiddenPowerShell(string script)
+        {
+            string enc = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+            ProcessStartInfo psi = new ProcessStartInfo("powershell.exe", "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand " + enc);
+            psi.UseShellExecute = false;
+            psi.CreateNoWindow = true;
+            Process.Start(psi);
+        }
+
         public async Task<bool> PerformSelfUpdateAsync(SelfUpdateInfo info, Action<int> onProgress)
         {
             if (info == null || string.IsNullOrWhiteSpace(info.DownloadUrl))
@@ -3134,6 +3195,18 @@ namespace Qinstall
                 string currentExe = Process.GetCurrentProcess().MainModule.FileName;
                 string targetExe = Path.Combine(appBaseDir, Path.GetFileName(currentExe));
                 string oldBackupExe = targetExe + ".old";
+                string marker = UpdatePendingMarkerPath();
+                int myPid = Process.GetCurrentProcess().Id;
+
+                LogUpdate("Actualizando " + CurrentAppVersion + " -> " + info.TagName);
+
+                // Marcador de actualizacion pendiente: la nueva version lo borra al confirmar que arranco bien
+                try
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(marker));
+                    File.WriteAllText(marker, info.TagName ?? string.Empty);
+                }
+                catch { }
 
                 // Intentar hot-swap atomico en caliente (renombrar ejecutable actual a .old y copiar el nuevo)
                 bool swappedInPlace = false;
@@ -3144,9 +3217,11 @@ namespace Qinstall
                     File.Copy(newExePath, targetExe, true);
                     swappedInPlace = true;
                 }
-                catch
+                catch (Exception swapEx)
                 {
+                    LogUpdate("Hot-swap no disponible (" + swapEx.Message + "); usando copia diferida.");
                     swappedInPlace = false;
+                    try { if (!File.Exists(targetExe) && File.Exists(oldBackupExe)) File.Move(oldBackupExe, targetExe); } catch { }
                 }
 
                 ReportDownloadPct(100, onProgress);
@@ -3154,46 +3229,21 @@ namespace Qinstall
                 if (swappedInPlace)
                 {
                     EmitLog("[OK] qInstall actualizado a " + info.TagName + ". Reiniciando aplicacion...");
-                    try { Directory.Delete(stageRoot, true); } catch { }
-                    // Relanzar solo cuando este proceso haya terminado (evita choque con la carpeta de datos de WebView2)
-                    string psRelaunch = string.Format(
-                        "Wait-Process -Id {0} -Timeout 30 -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800; " +
-                        "Start-Process -FilePath '{1}' -WorkingDirectory '{2}'",
-                        Process.GetCurrentProcess().Id,
-                        targetExe.Replace("'", "''"),
-                        appBaseDir.Replace("'", "''"));
-                    ProcessStartInfo relaunchPsi = new ProcessStartInfo("powershell.exe", "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes(psRelaunch)));
-                    relaunchPsi.UseShellExecute = false;
-                    relaunchPsi.CreateNoWindow = true;
-                    Process.Start(relaunchPsi);
+                    LogUpdate("Hot-swap OK. Relanzando.");
+                    StartHiddenPowerShell(BuildRelaunchScript(myPid, null, targetExe, oldBackupExe, marker, appBaseDir, stageRoot));
                     return true;
                 }
 
-                // Respaldo para unidades FAT32/exFAT o pendrives USB que bloquean renombrar un .exe en uso: script PowerShell que espera el cierre, reintenta copia y relanza
-                int myPid = Process.GetCurrentProcess().Id;
-                string psSwap = string.Format(
-                    "Wait-Process -Id {0} -Timeout 15 -ErrorAction SilentlyContinue; " +
-                    "for ($i = 0; $i -lt 5; $i++) {{ " +
-                    "  Start-Sleep -Milliseconds 500; " +
-                    "  try {{ Copy-Item -Path '{1}' -Destination '{2}' -Force -ErrorAction Stop; break }} catch {{ }} " +
-                    "}}; " +
-                    "Remove-Item -Path '{3}' -Recurse -Force -ErrorAction SilentlyContinue; " +
-                    "Start-Sleep -Milliseconds 800; Start-Process -FilePath '{2}' -WorkingDirectory '{4}'",
-                    myPid,
-                    newExePath.Replace("'", "''"),
-                    targetExe.Replace("'", "''"),
-                    stageRoot.Replace("'", "''"),
-                    appBaseDir.Replace("'", "''"));
-                string encSwap = Convert.ToBase64String(Encoding.Unicode.GetBytes(psSwap));
-                ProcessStartInfo swapPsi = new ProcessStartInfo("powershell.exe", "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand " + encSwap);
-                swapPsi.UseShellExecute = false;
-                swapPsi.CreateNoWindow = true;
-                Process.Start(swapPsi);
+                // Respaldo para unidades FAT32/exFAT o pendrives USB que bloquean renombrar un .exe en uso:
+                // copia de seguridad del exe actual (.old) y script que espera el cierre, copia el nuevo, relanza y vigila.
+                try { File.Copy(targetExe, oldBackupExe, true); } catch { }
+                StartHiddenPowerShell(BuildRelaunchScript(myPid, newExePath, targetExe, oldBackupExe, marker, appBaseDir, stageRoot));
                 return true;
             }
             catch (Exception ex)
             {
                 EmitLog("[X] Error aplicando auto-actualizacion de qInstall: " + ex.Message);
+                LogUpdate("ERROR: " + ex.Message);
                 try { if (Directory.Exists(stageRoot)) Directory.Delete(stageRoot, true); } catch { }
                 return false;
             }

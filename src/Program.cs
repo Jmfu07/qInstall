@@ -2,14 +2,15 @@ using System;
 using System.IO;
 using System.Net;
 using System.Reflection;
+
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 
 [assembly: AssemblyTitle("qInstall")]
 [assembly: AssemblyProduct("qInstall")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyFileVersion("1.1.1.0")]
 
 namespace Qinstall
 {
@@ -30,6 +31,7 @@ namespace Qinstall
             }
 
             CleanupOldSelfUpdateBinary();
+            ScheduleUpdateConfirmation();
 
             // Habilitar TLS 1.2 y conexiones paralelas rapidas para descargas HTTPS modernas en .NET Framework 4.8
             ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
@@ -49,10 +51,41 @@ namespace Qinstall
             }
         }
 
+        private static System.Threading.Timer _updateConfirmTimer;
+
+        // Si venimos de una auto-actualizacion, confirmar tras unos segundos de ejecucion estable:
+        // se borra el marcador (cancela el rollback) y el .old de respaldo.
+        private static void ScheduleUpdateConfirmation()
+        {
+            try
+            {
+                string marker = InstallerEngine.UpdatePendingMarkerPath();
+                if (!File.Exists(marker)) return;
+                _updateConfirmTimer = new System.Threading.Timer(delegate
+                {
+                    try
+                    {
+                        File.Delete(marker);
+                        InstallerEngine.LogUpdate("Arranque confirmado correctamente.");
+                        string baseDir = AppCatalog.GetAppBaseDirectory();
+                        string[] oldFiles = Directory.GetFiles(baseDir, "*.exe.old");
+                        for (int i = 0; i < oldFiles.Length; i++)
+                        {
+                            try { File.Delete(oldFiles[i]); } catch { }
+                        }
+                    }
+                    catch { }
+                }, null, 6000, System.Threading.Timeout.Infinite);
+            }
+            catch { }
+        }
+
         private static void CleanupOldSelfUpdateBinary()
         {
             try
             {
+                // Mientras haya una actualizacion pendiente de confirmar, conservar el .old para el rollback
+                if (File.Exists(InstallerEngine.UpdatePendingMarkerPath())) return;
                 string baseDir = AppCatalog.GetAppBaseDirectory();
                 if (string.IsNullOrEmpty(baseDir) || !Directory.Exists(baseDir)) return;
                 string[] oldFiles = Directory.GetFiles(baseDir, "*.exe.old");
