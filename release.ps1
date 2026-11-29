@@ -1,6 +1,7 @@
 <#
   Release local de qInstall (Windows). No depende de GitHub Actions.
   Uso:  .\release.ps1 -Tag v1.1.0 [-DryRun]
+  Notas: si existe release-notes\<tag>.md se usa como descripcion de la release.
   Requiere: gh autenticado (gh auth login), .NET Framework 4.8 (csc.exe), arbol git limpio en main.
 #>
 param(
@@ -50,7 +51,14 @@ if ($DryRun) { Write-Host 'DryRun: no se publica nada.'; return }
 
 # 4. Tag + Release (Latest)
 $notes = Join-Path $out 'release_notes.md'
-@"
+$custom = Join-Path $root "release-notes\$Tag.md"
+if (Test-Path $custom) {
+  # Notas redactadas a mano (novedades); se anade el SHA-256 al final
+  $body = (Get-Content -Raw -Encoding UTF8 $custom).TrimEnd()
+  "$body`n`nSHA-256: ``$hash``" | Set-Content $notes -Encoding UTF8
+} else {
+  Write-Warning "No existe release-notes\$Tag.md; se usan notas genericas."
+  @"
 ## qInstall $Tag
 
 Correcciones y auto-actualizacion desde GitHub Releases (verifica SHA-256 y conserva profiles.json, apps personalizadas y local\).
@@ -62,6 +70,7 @@ Correcciones y auto-actualizacion desde GitHub Releases (verifica SHA-256 y cons
 
 SHA-256: ``$hash``
 "@ | Set-Content $notes -Encoding UTF8
+}
 git tag $Tag
 git push origin $Tag
 gh release create $Tag $zip $sha --title "qInstall $Tag" --notes-file $notes --latest
