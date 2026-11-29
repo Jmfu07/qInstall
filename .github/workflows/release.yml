@@ -80,7 +80,7 @@ jobs:
             "- **Instalador de Winget multicapa + Kit Offline en USB (local\winget\):** Instala automáticamente las dependencias obligatorias (VCLibs 14, UI.Xaml 2.8 / WindowsAppRuntime), soporta equipos recién formateados, Windows LTSC y sesiones elevadas como Administrador (DISM + Licencia oficial), y guarda el kit en el USB para reutilizarlo sin Internet.",
             "- **Motor de Actualizaciones renovado:** Detección precisa en español/inglés (IDs truncados con '…', versiones 'Desconocida' contrastadas con el Registro de Windows), actualización individual en 1 clic desde Galería/Tabla/menú contextual, respaldo automático con winget install --force y actualización de instaladores offline obsoletos.",
             "- **Auto-actualización integrada de qInstall:** Comprueba nuevas versiones desde GitHub Releases (Jmfu07/qInstall) y se actualiza en caliente conservando profiles.json, apps personalizadas y local\.",
-            "- **Catálogo de 176 aplicaciones en 14 categorías** + **Descarga Turbo** + **Desinstalador Universal de 5 capas**.",
+            "- **Catálogo de 183 aplicaciones en 15 categorías** + **Descarga Turbo** + **Desinstalador Universal de 5 capas**.",
             "",
             "### Cómo usar",
             "1. Descarga **qInstall-$tag-win-x64-portable.zip** abajo.",

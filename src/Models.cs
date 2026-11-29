@@ -454,7 +454,16 @@ namespace Qinstall
                 Make("java17", "Java 17 LTS (Temurin JDK)", "Java", "Eclipse Temurin JDK 17 LTS para desarrollo", "winget", "EclipseAdoptium.Temurin.17.JDK", false),
                 Make("java21_jre", "Java 21 LTS (Temurin JRE)", "Java", "Eclipse Temurin JRE 21 LTS", "winget", "EclipseAdoptium.Temurin.21.JRE", false),
                 Make("java21", "Java 21 LTS (Temurin JDK)", "Java", "Eclipse Temurin JDK 21 LTS para desarrollo", "winget", "EclipseAdoptium.Temurin.21.JDK", false),
-                Make("java25", "Java 25 LTS (Oracle JDK)", "Java", "Oracle Java SE Development Kit 25 LTS", "winget", "Oracle.JDK.25", false)
+                Make("java25", "Java 25 LTS (Oracle JDK)", "Java", "Oracle Java SE Development Kit 25 LTS", "winget", "Oracle.JDK.25", false),
+
+                // VPN y Privacidad
+                Make("protonvpn", "Proton VPN", "VPN y Privacidad", "VPN centrada en privacidad (Suiza), codigo abierto, auditada y con plan gratuito sin limite de datos", "winget", "Proton.ProtonVPN", false),
+                Make("mullvad", "Mullvad VPN", "VPN y Privacidad", "VPN anonima sin correo (cuenta numerica), auditada y basada en WireGuard", "winget", "Mullvad.MullvadVPN", false),
+                Make("cloudflare_warp", "Cloudflare WARP (1.1.1.1)", "VPN y Privacidad", "Tunel rapido de Cloudflare con DNS privado, gratuito", "winget", "Cloudflare.Warp", false),
+                Make("wireguard", "WireGuard", "VPN y Privacidad", "Cliente oficial del protocolo VPN moderno, ligero y rapido", "winget", "WireGuard.WireGuard", false),
+                Make("tailscale", "Tailscale", "VPN y Privacidad", "Red privada malla (VPN zero-config) para conectar tus equipos de forma segura", "winget", "Tailscale.Tailscale", false),
+                Make("nordvpn", "NordVPN", "VPN y Privacidad", "VPN comercial con red global, Meshnet y proteccion contra amenazas", "winget", "NordVPN.NordVPN", false),
+                Make("windscribe", "Windscribe", "VPN y Privacidad", "VPN con plan gratuito (10 GB/mes), bloqueador de anuncios y firewall", "winget", "Windscribe.Windscribe", false)
             };
             return cat;
         }

@@ -12,7 +12,7 @@
   <p>
     <img src="https://img.shields.io/badge/Plataforma-Windows%2010%20%7C%2011%20(x64)-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10/11" />
     <img src="https://img.shields.io/badge/Modo-100%25%20Portable%20USB%20%7C%20SSD%20%7C%20HDD-8B5CF6?style=for-the-badge" alt="100% Portable USB SSD HDD" />
-    <img src="https://img.shields.io/badge/Cat%C3%A1logo-176%20Apps%20%C2%B7%2014%20Categor%C3%ADas-10B981?style=for-the-badge" alt="176 Apps" />
+    <img src="https://img.shields.io/badge/Cat%C3%A1logo-183%20Apps%20%C2%B7%2015%20Categor%C3%ADas-10B981?style=for-the-badge" alt="183 Apps" />
     <img src="https://img.shields.io/badge/Motor-.NET%204.8%20%2B%20WebView2-06B6D4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 4.8 + WebView2" />
   </p>
 
@@ -71,13 +71,14 @@
 
 ---
 
-## 📦 Catálogo Incluido (`176 Apps` · `14 Categorías`)
+## 📦 Catálogo Incluido (`183 Apps` · `15 Categorías`)
 
 ### 🌐 Navegadores & 💬 Comunicación
 | Categoría | Aplicaciones destacadas |
 | :--- | :--- |
 | **Navegadores** | <img src="ui/icons/chrome.png" width="16" align="absmiddle" /> Google Chrome · <img src="ui/icons/firefox.png" width="16" align="absmiddle" /> Mozilla Firefox · <img src="ui/icons/brave.png" width="16" align="absmiddle" /> Brave · <img src="ui/icons/operagx.png" width="16" align="absmiddle" /> Opera GX |
 | **Comunicación** | <img src="ui/icons/discord.png" width="16" align="absmiddle" /> Discord · <img src="ui/icons/whatsapp.png" width="16" align="absmiddle" /> WhatsApp *(MS Store)* · <img src="ui/icons/telegram.png" width="16" align="absmiddle" /> Telegram Desktop · <img src="ui/icons/zoom.png" width="16" align="absmiddle" /> Zoom Workplace |
+| **VPN y Privacidad** | Proton VPN · Mullvad VPN · Cloudflare WARP · WireGuard · Tailscale · NordVPN · Windscribe |
 
 ### 🛠️ Técnico, Drivers, Reparación & Optimización
 | Categoría | Aplicaciones destacadas |
@@ -146,7 +147,7 @@ Qinstall/
 ├── Microsoft.Web.WebView2.Core.dll     # Motor WebView2 embebido
 ├── Microsoft.Web.WebView2.WinForms.dll
 ├── WebView2Loader.dll
-├── apps.json                           # Catálogo editable de 176 aplicaciones
+├── apps.json                           # Catálogo editable de 183 aplicaciones
 ├── profiles.json                       # Tus perfiles y ajustes portables
 ├── ui/                                 # Interfaz 100% offline + 138 íconos en ui/icons/
 ├── office/                             # Microsoft Office Deployment Tool (setup.exe + XMLs 2016-2024)

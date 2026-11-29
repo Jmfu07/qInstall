@@ -1760,6 +1760,76 @@
       "Target": "Oracle.JDK.25",
       "SilentArgs": "",
       "Essential": false
+    },
+    {
+      "Id": "protonvpn",
+      "Name": "Proton VPN",
+      "Category": "VPN y Privacidad",
+      "Description": "VPN centrada en privacidad (Suiza), codigo abierto, auditada y con plan gratuito sin limite de datos",
+      "Source": "winget",
+      "Target": "Proton.ProtonVPN",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "mullvad",
+      "Name": "Mullvad VPN",
+      "Category": "VPN y Privacidad",
+      "Description": "VPN anonima sin correo (cuenta numerica), auditada y basada en WireGuard",
+      "Source": "winget",
+      "Target": "Mullvad.MullvadVPN",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "cloudflare_warp",
+      "Name": "Cloudflare WARP (1.1.1.1)",
+      "Category": "VPN y Privacidad",
+      "Description": "Tunel rapido de Cloudflare con DNS privado, gratuito",
+      "Source": "winget",
+      "Target": "Cloudflare.Warp",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "wireguard",
+      "Name": "WireGuard",
+      "Category": "VPN y Privacidad",
+      "Description": "Cliente oficial del protocolo VPN moderno, ligero y rapido",
+      "Source": "winget",
+      "Target": "WireGuard.WireGuard",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "tailscale",
+      "Name": "Tailscale",
+      "Category": "VPN y Privacidad",
+      "Description": "Red privada malla (VPN zero-config) para conectar tus equipos de forma segura",
+      "Source": "winget",
+      "Target": "Tailscale.Tailscale",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "nordvpn",
+      "Name": "NordVPN",
+      "Category": "VPN y Privacidad",
+      "Description": "VPN comercial con red global, Meshnet y proteccion contra amenazas",
+      "Source": "winget",
+      "Target": "NordVPN.NordVPN",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "windscribe",
+      "Name": "Windscribe",
+      "Category": "VPN y Privacidad",
+      "Description": "VPN con plan gratuito (10 GB/mes), bloqueador de anuncios y firewall",
+      "Source": "winget",
+      "Target": "Windscribe.Windscribe",
+      "SilentArgs": "",
+      "Essential": false
     }
   ]
 }

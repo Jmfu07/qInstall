@@ -54,6 +54,7 @@ const CATEGORY_GRADIENTS = {
   'juegos': ['#9333ea', '#ec4899'],
   'runtimes': ['#475569', '#64748b'],
   'java': ['#b45309', '#ea580c'],
+  'vpn y privacidad': ['#6d28d9', '#0ea5e9'],
   'instaladores locales': ['#0f766e', '#14b8a6'],
   'resultados online (winget)': ['#059669', '#22c55e']
 };
@@ -77,6 +78,7 @@ const CATEGORY_ICONS = {
   'runtimes': 'cpu',
   'runtimes y java': 'cpu',
   'java': 'coffee',
+  'vpn y privacidad': 'shield',
   'instaladores locales': 'folder-down',
   'resultados online (winget)': 'globe'
 };
