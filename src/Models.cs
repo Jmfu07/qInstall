@@ -458,11 +458,11 @@ namespace Qinstall
 
                 // VPN y Privacidad
                 Make("protonvpn", "Proton VPN", "VPN y Privacidad", "VPN centrada en privacidad (Suiza), codigo abierto, auditada y con plan gratuito sin limite de datos", "winget", "Proton.ProtonVPN", false),
-                Make("mullvad", "Mullvad VPN", "VPN y Privacidad", "VPN anonima sin correo (cuenta numerica), auditada y basada en WireGuard", "winget", "Mullvad.MullvadVPN", false),
+                Make("mullvad", "Mullvad VPN", "VPN y Privacidad", "VPN anonima sin correo (cuenta numerica), auditada y basada en WireGuard", "winget", "MullvadVPN.MullvadVPN", false),
                 Make("cloudflare_warp", "Cloudflare WARP (1.1.1.1)", "VPN y Privacidad", "Tunel rapido de Cloudflare con DNS privado, gratuito", "winget", "Cloudflare.Warp", false),
                 Make("wireguard", "WireGuard", "VPN y Privacidad", "Cliente oficial del protocolo VPN moderno, ligero y rapido", "winget", "WireGuard.WireGuard", false),
                 Make("tailscale", "Tailscale", "VPN y Privacidad", "Red privada malla (VPN zero-config) para conectar tus equipos de forma segura", "winget", "Tailscale.Tailscale", false),
-                Make("nordvpn", "NordVPN", "VPN y Privacidad", "VPN comercial con red global, Meshnet y proteccion contra amenazas", "winget", "NordVPN.NordVPN", false),
+                Make("nordvpn", "NordVPN", "VPN y Privacidad", "VPN comercial con red global, Meshnet y proteccion contra amenazas", "winget", "NordSecurity.NordVPN", false),
                 Make("windscribe", "Windscribe", "VPN y Privacidad", "VPN con plan gratuito (10 GB/mes), bloqueador de anuncios y firewall", "winget", "Windscribe.Windscribe", false)
             };
             return cat;

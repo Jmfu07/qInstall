@@ -1777,7 +1777,7 @@
       "Category": "VPN y Privacidad",
       "Description": "VPN anonima sin correo (cuenta numerica), auditada y basada en WireGuard",
       "Source": "winget",
-      "Target": "Mullvad.MullvadVPN",
+      "Target": "MullvadVPN.MullvadVPN",
       "SilentArgs": "",
       "Essential": false
     },
@@ -1817,7 +1817,7 @@
       "Category": "VPN y Privacidad",
       "Description": "VPN comercial con red global, Meshnet y proteccion contra amenazas",
       "Source": "winget",
-      "Target": "NordVPN.NordVPN",
+      "Target": "NordSecurity.NordVPN",
       "SilentArgs": "",
       "Essential": false
     },
