@@ -3114,10 +3114,16 @@ namespace Qinstall
                 {
                     EmitLog("[OK] qInstall actualizado a " + info.TagName + ". Reiniciando aplicacion...");
                     try { Directory.Delete(stageRoot, true); } catch { }
-                    ProcessStartInfo relaunchPsi = new ProcessStartInfo();
-                    relaunchPsi.FileName = targetExe;
-                    relaunchPsi.WorkingDirectory = appBaseDir;
-                    relaunchPsi.UseShellExecute = true;
+                    // Relanzar solo cuando este proceso haya terminado (evita choque con la carpeta de datos de WebView2)
+                    string psRelaunch = string.Format(
+                        "Wait-Process -Id {0} -Timeout 30 -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800; " +
+                        "Start-Process -FilePath '{1}' -WorkingDirectory '{2}'",
+                        Process.GetCurrentProcess().Id,
+                        targetExe.Replace("'", "''"),
+                        appBaseDir.Replace("'", "''"));
+                    ProcessStartInfo relaunchPsi = new ProcessStartInfo("powershell.exe", "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand " + Convert.ToBase64String(Encoding.Unicode.GetBytes(psRelaunch)));
+                    relaunchPsi.UseShellExecute = false;
+                    relaunchPsi.CreateNoWindow = true;
                     Process.Start(relaunchPsi);
                     return true;
                 }
@@ -3131,7 +3137,7 @@ namespace Qinstall
                     "  try {{ Copy-Item -Path '{1}' -Destination '{2}' -Force -ErrorAction Stop; break }} catch {{ }} " +
                     "}}; " +
                     "Remove-Item -Path '{3}' -Recurse -Force -ErrorAction SilentlyContinue; " +
-                    "Start-Process -FilePath '{2}' -WorkingDirectory '{4}'",
+                    "Start-Sleep -Milliseconds 800; Start-Process -FilePath '{2}' -WorkingDirectory '{4}'",
                     myPid,
                     newExePath.Replace("'", "''"),
                     targetExe.Replace("'", "''"),

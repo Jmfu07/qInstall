@@ -1801,6 +1801,7 @@ namespace Qinstall
             {
                 PostProgress(false, "idle", 100, "Reiniciando en la nueva version de qInstall...");
                 Application.Exit();
+                Environment.Exit(0);
             }
             else
             {
