@@ -38,6 +38,7 @@ namespace Qinstall
         public string LatestVersion { get; set; }
         public string TagName { get; set; }
         public string DownloadUrl { get; set; }
+        public string ShaUrl { get; set; }
         public string ReleaseUrl { get; set; }
         public string Notes { get; set; }
     }
@@ -2939,6 +2940,7 @@ namespace Qinstall
                             string htmlUrl = rel.ContainsKey("html_url") && rel["html_url"] != null ? rel["html_url"].ToString().Trim() : string.Empty;
                             string body = rel.ContainsKey("body") && rel["body"] != null ? rel["body"].ToString().Trim() : string.Empty;
                             string zipUrl = null;
+                            string shaUrl = null;
 
                             if (rel.ContainsKey("assets"))
                             {
@@ -2951,10 +2953,13 @@ namespace Qinstall
                                         if (a == null) continue;
                                         string aName = a.ContainsKey("name") && a["name"] != null ? a["name"].ToString() : string.Empty;
                                         string aUrl = a.ContainsKey("browser_download_url") && a["browser_download_url"] != null ? a["browser_download_url"].ToString() : string.Empty;
-                                        if (aName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(aUrl))
+                                        if (aName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(aUrl) && zipUrl == null)
                                         {
                                             zipUrl = aUrl;
-                                            break;
+                                        }
+                                        else if (aName.Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(aUrl))
+                                        {
+                                            shaUrl = aUrl;
                                         }
                                     }
                                 }
@@ -2970,6 +2975,7 @@ namespace Qinstall
                                 info.DownloadUrl = !string.IsNullOrEmpty(zipUrl)
                                     ? zipUrl
                                     : string.Format("https://github.com/{0}/releases/download/{1}/qInstall-{1}-win-x64-portable.zip", GithubRepoSlug, tag);
+                                info.ShaUrl = shaUrl;
                                 info.Available = IsVersionOlder(CurrentAppVersion, cleanLatest);
                                 return info;
                             }
@@ -3031,6 +3037,41 @@ namespace Qinstall
                 {
                     EmitLog("[X] No se pudo descargar el paquete portable de qInstall desde GitHub Releases.");
                     return false;
+                }
+
+                // Verificar integridad SHA-256 si la release publica SHA256SUMS.txt
+                if (!string.IsNullOrEmpty(info.ShaUrl))
+                {
+                    string sums = FetchHttpStringQuick(info.ShaUrl, 8000);
+                    string expected = null;
+                    if (!string.IsNullOrEmpty(sums))
+                    {
+                        string[] sl = sums.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                        for (int i = 0; i < sl.Length; i++)
+                        {
+                            string[] parts = sl[i].Split(new[] { ' ', '*' }, StringSplitOptions.RemoveEmptyEntries);
+                            if (parts.Length >= 2 && info.DownloadUrl.EndsWith(parts[parts.Length - 1], StringComparison.OrdinalIgnoreCase))
+                            {
+                                expected = parts[0].Trim().ToLowerInvariant();
+                                break;
+                            }
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(expected))
+                    {
+                        string actual;
+                        using (System.Security.Cryptography.SHA256 sha = System.Security.Cryptography.SHA256.Create())
+                        using (FileStream fs = File.OpenRead(zipPath))
+                        {
+                            actual = BitConverter.ToString(sha.ComputeHash(fs)).Replace("-", "").ToLowerInvariant();
+                        }
+                        if (actual != expected)
+                        {
+                            EmitLog("[X] La suma SHA-256 del paquete descargado no coincide. Actualizacion cancelada por seguridad.");
+                            return false;
+                        }
+                        EmitLog("[OK] Integridad SHA-256 del paquete verificada.");
+                    }
                 }
 
                 ReportDownloadPct(85, onProgress);
