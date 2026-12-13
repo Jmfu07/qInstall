@@ -132,26 +132,6 @@
       "Essential": false
     },
     {
-      "Id": "crystaldisk",
-      "Name": "CrystalDiskInfo",
-      "Category": "Utilidades",
-      "Description": "Diagnostico de salud de discos SSD/HDD",
-      "Source": "winget",
-      "Target": "CrystalDewWorld.CrystalDiskInfo",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "treesize",
-      "Name": "TreeSize Free",
-      "Category": "Utilidades",
-      "Description": "Analiza el espacio ocupado en disco",
-      "Source": "winget",
-      "Target": "JAMSoftware.TreeSize.Free",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "wiztree",
       "Name": "WizTree",
       "Category": "Utilidades",
@@ -218,16 +198,6 @@
       "Description": "Limpiador ligero de archivos temporales y cache",
       "Source": "winget",
       "Target": "BleachBit.BleachBit",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "bcuninstaller",
-      "Name": "Bulk Crap Uninstaller",
-      "Category": "Optimizacion",
-      "Description": "Desinstalador masivo y limpieza profunda de restos",
-      "Source": "winget",
-      "Target": "Klocman.BulkCrapUninstaller",
       "SilentArgs": "",
       "Essential": false
     },
@@ -312,16 +282,6 @@
       "Essential": false
     },
     {
-      "Id": "aomei_partition",
-      "Name": "AOMEI Partition Assistant",
-      "Category": "Arranque y Reparacion",
-      "Description": "Gestion de discos, conversion MBR/GPT y reparacion",
-      "Source": "winget",
-      "Target": "AOMEI.PartitionAssistant",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "minitool_partition",
       "Name": "MiniTool Partition Wizard",
       "Category": "Arranque y Reparacion",
@@ -358,6 +318,16 @@
       "Description": "Lista entradas BCD y guarda respaldo automatico en Escritorio",
       "Source": "powershell",
       "Target": "Write-Host '=== Entradas de arranque actuales (BCDEdit) ===' -ForegroundColor Cyan; bcdedit /enum all; $bak = Join-Path $env:USERPROFILE ('Desktop\\BCD_Backup_' + (Get-Date -Format 'yyyyMMdd_HHmmss')); bcdedit /export $bak; Write-Host ('Respaldo BCD guardado en: ' + $bak) -ForegroundColor Green; Read-Host 'Presiona Enter para cerrar'",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "crystaldisk",
+      "Name": "CrystalDiskInfo",
+      "Category": "Soporte y Drivers",
+      "Description": "Diagnostico de salud de discos SSD/HDD",
+      "Source": "winget",
+      "Target": "CrystalDewWorld.CrystalDiskInfo",
       "SilentArgs": "",
       "Essential": false
     },
@@ -518,16 +488,6 @@
       "Description": "Escritorio remoto ligero y rapido para soporte tecnico",
       "Source": "winget",
       "Target": "AnyDesk.AnyDesk",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "teamviewer",
-      "Name": "TeamViewer",
-      "Category": "Soporte y Drivers",
-      "Description": "Asistencia y control remoto multiplataforma",
-      "Source": "winget",
-      "Target": "TeamViewer.TeamViewer",
       "SilentArgs": "",
       "Essential": false
     },
@@ -722,16 +682,6 @@
       "Essential": false
     },
     {
-      "Id": "shotcut",
-      "Name": "Shotcut",
-      "Category": "Multimedia",
-      "Description": "Editor de video ligero, rapido y open-source",
-      "Source": "winget",
-      "Target": "Meltytech.Shotcut",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "capcut",
       "Name": "CapCut",
       "Category": "Multimedia",
@@ -778,26 +728,6 @@
       "Description": "Suite profesional 3D, animacion, VFX y edicion de video open-source",
       "Source": "winget",
       "Target": "BlenderFoundation.Blender",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "darktable",
-      "Name": "Darktable",
-      "Category": "Multimedia",
-      "Description": "Revelado fotografico RAW gratuito (alternativa libre a Adobe Lightroom)",
-      "Source": "winget",
-      "Target": "darktable.darktable",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "scribus",
-      "Name": "Scribus",
-      "Category": "Multimedia",
-      "Description": "Maquetacion editorial gratuita (alternativa libre a Adobe InDesign)",
-      "Source": "winget",
-      "Target": "Scribus.Scribus",
       "SilentArgs": "",
       "Essential": false
     },
@@ -1052,26 +982,6 @@
       "Essential": false
     },
     {
-      "Id": "antigravity_ide",
-      "Name": "Antigravity IDE",
-      "Category": "IA y Agentes",
-      "Description": "Entorno de desarrollo Antigravity IDE",
-      "Source": "winget",
-      "Target": "Google.AntigravityIDE",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "antigravity_cli",
-      "Name": "Antigravity CLI",
-      "Category": "IA y Agentes",
-      "Description": "Interfaz de comandos de Antigravity",
-      "Source": "winget",
-      "Target": "Google.AntigravityCLI",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "opencode",
       "Name": "OpenCode Desktop",
       "Category": "IA y Agentes",
@@ -1082,32 +992,12 @@
       "Essential": false
     },
     {
-      "Id": "opencode_cli",
-      "Name": "OpenCode CLI",
-      "Category": "IA y Agentes",
-      "Description": "Agente de programacion OpenCode en terminal",
-      "Source": "winget",
-      "Target": "Anomaly.OpenCode",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "copilot_app",
       "Name": "GitHub Copilot",
       "Category": "IA y Agentes",
       "Description": "Aplicacion oficial de GitHub Copilot",
       "Source": "winget",
       "Target": "GitHub.CopilotApp",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "copilot_cli",
-      "Name": "GitHub Copilot CLI",
-      "Category": "IA y Agentes",
-      "Description": "GitHub Copilot en linea de comandos",
-      "Source": "winget",
-      "Target": "GitHub.Copilot",
       "SilentArgs": "",
       "Essential": false
     },
@@ -1132,26 +1022,6 @@
       "Essential": false
     },
     {
-      "Id": "trae",
-      "Name": "Trae AI IDE",
-      "Category": "IA y Agentes",
-      "Description": "IDE adaptativo con agentes de IA",
-      "Source": "winget",
-      "Target": "ByteDance.Trae",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "perplexity_comet",
-      "Name": "Perplexity Comet",
-      "Category": "IA y Agentes",
-      "Description": "Navegador y asistente de investigacion con IA de Perplexity",
-      "Source": "winget",
-      "Target": "Perplexity.Comet",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "ollama",
       "Name": "Ollama",
       "Category": "IA y Agentes",
@@ -1172,52 +1042,12 @@
       "Essential": false
     },
     {
-      "Id": "jan_ai",
-      "Name": "Jan AI",
-      "Category": "IA y Agentes",
-      "Description": "Chat de IA local de codigo abierto 100% privado",
-      "Source": "winget",
-      "Target": "Jan.Jan",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "cherry_studio",
-      "Name": "Cherry Studio",
-      "Category": "IA y Agentes",
-      "Description": "Cliente multi-IA (ChatGPT, Gemini, Claude, DeepSeek, Ollama)",
-      "Source": "winget",
-      "Target": "kangfenmao.CherryStudio",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "comfyui",
       "Name": "ComfyUI Desktop",
       "Category": "IA y Agentes",
       "Description": "Generacion local de imagenes y video con IA por nodos",
       "Source": "winget",
       "Target": "Comfy.ComfyUI-Desktop",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "grammarly",
-      "Name": "Grammarly for Windows",
-      "Category": "IA y Agentes",
-      "Description": "Asistente de escritura, correccion y redaccion con IA para Windows",
-      "Source": "winget",
-      "Target": "Grammarly.Grammarly",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "otter_ai",
-      "Name": "Otter.ai (Escritorio / Web)",
-      "Category": "IA y Agentes",
-      "Description": "Transcripcion y resumenes automaticos de reuniones con IA (descarga oficial)",
-      "Source": "powershell",
-      "Target": "Write-Host '=== Otter.ai para Windows ===' -ForegroundColor Cyan; Write-Host 'Abriendo pagina oficial de descarga de Otter.ai para Windows...' -ForegroundColor Green; Start-Process 'https://otter.ai/apps'; Read-Host 'Descarga el instalador oficial desde tu navegador. Presiona Enter para cerrar'",
       "SilentArgs": "",
       "Essential": false
     },
@@ -1232,16 +1062,6 @@
       "Essential": false
     },
     {
-      "Id": "intellij",
-      "Name": "IntelliJ IDEA",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE insignia de JetBrains para Java, Kotlin y desarrollo empresarial",
-      "Source": "winget",
-      "Target": "JetBrains.IntelliJIDEA",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "intellij_community",
       "Name": "IntelliJ IDEA Community",
       "Category": "IDEs y JetBrains",
@@ -1252,92 +1072,12 @@
       "Essential": false
     },
     {
-      "Id": "pycharm",
-      "Name": "PyCharm",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE profesional de JetBrains para Python, web y ciencia de datos",
-      "Source": "winget",
-      "Target": "JetBrains.PyCharm",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "pycharm_community",
       "Name": "PyCharm Community",
       "Category": "IDEs y JetBrains",
       "Description": "Edicion gratuita de PyCharm para desarrollo en Python",
       "Source": "winget",
       "Target": "JetBrains.PyCharm.Community",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "webstorm",
-      "Name": "WebStorm",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE de JetBrains especializado en JavaScript, TypeScript y web",
-      "Source": "winget",
-      "Target": "JetBrains.WebStorm",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "clion",
-      "Name": "CLion",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE multiplataforma de JetBrains para C y C++",
-      "Source": "winget",
-      "Target": "JetBrains.CLion",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "rider",
-      "Name": "JetBrains Rider",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE rapido de JetBrains para .NET, C#, Unity y Unreal",
-      "Source": "winget",
-      "Target": "JetBrains.Rider",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "phpstorm",
-      "Name": "PhpStorm",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE de JetBrains para PHP, Laravel, Symfony y desarrollo web",
-      "Source": "winget",
-      "Target": "JetBrains.PhpStorm",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "datagrip",
-      "Name": "DataGrip",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE de JetBrains para bases de datos SQL (MySQL, PostgreSQL, SQL Server)",
-      "Source": "winget",
-      "Target": "JetBrains.DataGrip",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "goland",
-      "Name": "GoLand",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE de JetBrains dedicado al lenguaje Go",
-      "Source": "winget",
-      "Target": "JetBrains.GoLand",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "rustrover",
-      "Name": "RustRover",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE dedicado de JetBrains para programacion en Rust",
-      "Source": "winget",
-      "Target": "JetBrains.RustRover",
       "SilentArgs": "",
       "Essential": false
     },
@@ -1378,26 +1118,6 @@
       "Description": "Edicion de Eclipse IDE especializada en C y C++",
       "Source": "winget",
       "Target": "EclipseFoundation.Eclipse.CPP",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "netbeans",
-      "Name": "Apache NetBeans",
-      "Category": "IDEs y JetBrains",
-      "Description": "IDE gratuito de Apache para Java, PHP, HTML5 y C/C++",
-      "Source": "winget",
-      "Target": "Apache.NetBeans",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vscodium",
-      "Name": "VSCodium",
-      "Category": "IDEs y JetBrains",
-      "Description": "Compilacion libre de Visual Studio Code sin telemetria",
-      "Source": "winget",
-      "Target": "VSCodium.VSCodium",
       "SilentArgs": "",
       "Essential": false
     },
@@ -1712,106 +1432,6 @@
       "Essential": true
     },
     {
-      "Id": "vcredist_2013_x64",
-      "Name": "Visual C++ 2013 x64",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2013 (64-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2013.x64",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vcredist_2013_x86",
-      "Name": "Visual C++ 2013 x86",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2013 (32-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2013.x86",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vcredist_2012_x64",
-      "Name": "Visual C++ 2012 x64",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2012 (64-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2012.x64",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vcredist_2012_x86",
-      "Name": "Visual C++ 2012 x86",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2012 (32-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2012.x86",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vcredist_2010_x64",
-      "Name": "Visual C++ 2010 x64",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2010 (64-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2010.x64",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vcredist_2010_x86",
-      "Name": "Visual C++ 2010 x86",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2010 (32-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2010.x86",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vcredist_2008_x64",
-      "Name": "Visual C++ 2008 x64",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2008 (64-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2008.x64",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vcredist_2008_x86",
-      "Name": "Visual C++ 2008 x86",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2008 (32-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2008.x86",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vcredist_2005_x64",
-      "Name": "Visual C++ 2005 x64",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2005 (64-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2005.x64",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "vcredist_2005_x86",
-      "Name": "Visual C++ 2005 x86",
-      "Category": "Runtimes",
-      "Description": "Redistributable Visual C++ 2005 (32-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2005.x86",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "xna4",
       "Name": "XNA Framework 4.0",
       "Category": "Runtimes",
@@ -1842,32 +1462,12 @@
       "Essential": false
     },
     {
-      "Id": "dotnet6",
-      "Name": ".NET Desktop Runtime 6",
-      "Category": "Runtimes",
-      "Description": "Runtime .NET 6 para aplicaciones de escritorio",
-      "Source": "winget",
-      "Target": "Microsoft.DotNet.DesktopRuntime.6",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "dotnet8",
       "Name": ".NET Desktop Runtime 8 LTS",
       "Category": "Runtimes",
       "Description": "Runtime .NET 8 LTS para aplicaciones modernas",
       "Source": "winget",
       "Target": "Microsoft.DotNet.DesktopRuntime.8",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "dotnet9",
-      "Name": ".NET Desktop Runtime 9",
-      "Category": "Runtimes",
-      "Description": "Runtime .NET 9 para aplicaciones de escritorio",
-      "Source": "winget",
-      "Target": "Microsoft.DotNet.DesktopRuntime.9",
       "SilentArgs": "",
       "Essential": false
     },
@@ -1902,16 +1502,6 @@
       "Essential": false
     },
     {
-      "Id": "java11_jre",
-      "Name": "Java 11 LTS (Temurin JRE)",
-      "Category": "Java",
-      "Description": "Eclipse Temurin JRE 11 LTS",
-      "Source": "winget",
-      "Target": "EclipseAdoptium.Temurin.11.JRE",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "java11_jdk",
       "Name": "Java 11 LTS (Temurin JDK)",
       "Category": "Java",
@@ -1922,32 +1512,12 @@
       "Essential": false
     },
     {
-      "Id": "java17_jre",
-      "Name": "Java 17 LTS (Temurin JRE)",
-      "Category": "Java",
-      "Description": "Eclipse Temurin JRE 17 LTS",
-      "Source": "winget",
-      "Target": "EclipseAdoptium.Temurin.17.JRE",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "java17",
       "Name": "Java 17 LTS (Temurin JDK)",
       "Category": "Java",
       "Description": "Eclipse Temurin JDK 17 LTS para desarrollo",
       "Source": "winget",
       "Target": "EclipseAdoptium.Temurin.17.JDK",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "java21_jre",
-      "Name": "Java 21 LTS (Temurin JRE)",
-      "Category": "Java",
-      "Description": "Eclipse Temurin JRE 21 LTS",
-      "Source": "winget",
-      "Target": "EclipseAdoptium.Temurin.21.JRE",
       "SilentArgs": "",
       "Essential": false
     },

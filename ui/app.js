@@ -150,8 +150,8 @@ function renderMiniAppIcon(app) {
 }
 
 const ESSENTIAL_PRESETS = {
-  standard: ['Google Chrome', '7-Zip', 'Everything', 'VLC Media Player', 'SumatraPDF', 'Visual Studio Code', 'Git', 'Notepad++', 'DirectX Runtime', 'Visual C++ 2015-2022 x64'],
-  gamer: ['Opera GX', 'Discord', 'OBS Studio', 'Steam', 'Epic Games Launcher', '7-Zip', 'Process Lasso', 'Windhawk', 'DirectX Runtime', 'Visual C++ 2015-2022 x64'],
+  standard: ['Google Chrome', '7-Zip', 'Everything', 'VLC Media Player', 'SumatraPDF', 'Visual Studio Code', 'Git', 'Notepad++', 'DirectX Runtime', 'Visual C++ AIO (2005-2022)'],
+  gamer: ['Opera GX', 'Discord', 'OBS Studio', 'Steam', 'Epic Games Launcher', '7-Zip', 'Process Lasso', 'Windhawk', 'DirectX Runtime', 'Visual C++ AIO (2005-2022)'],
   dev: ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Notepad++', 'Python 3.12', 'Node.js LTS', 'Everything', 'Microsoft PowerToys', '7-Zip', 'Google Antigravity'],
   tech: ['CrystalDiskInfo', 'CPU-Z', 'WizTree', 'Everything', 'Rufus', 'Ventoy', 'DiskGenius', 'BleachBit', 'Revo Uninstaller', 'Autoruns (Sysinternals)'],
   office: ['Google Chrome', 'Microsoft Office 2024', 'SumatraPDF', 'Zoom Workplace', 'Telegram Desktop', '7-Zip', 'VLC Media Player']
