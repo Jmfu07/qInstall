@@ -45,7 +45,7 @@ namespace Qinstall
 
     public class InstallerEngine
     {
-        public const string CurrentAppVersion = "1.1.1";
+        public const string CurrentAppVersion = "1.1.2";
         public const string GithubRepoSlug = "Jmfu07/qInstall";
 
         private static readonly object _wingetResolveLock = new object();

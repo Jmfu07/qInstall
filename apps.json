@@ -167,7 +167,7 @@
       "Category": "Utilidades",
       "Description": "Instala o restaura la tienda oficial Microsoft Store (wsreset -i)",
       "Source": "powershell",
-      "Target": "Write-Host '=== Instalando / Reparando Microsoft Store ===' -ForegroundColor Cyan; wsreset -i; Get-AppxPackage -AllUsers Microsoft.WindowsStore | ForEach-Object { Add-AppxPackage -DisableDevelopmentMode -Register ($_.InstallLocation + '\\AppXManifest.xml') -ErrorAction SilentlyContinue }; Write-Host 'Solicitud enviada a Windows. Microsoft Store aparecera en unos momentos.' -ForegroundColor Green; Read-Host 'Presiona Enter para cerrar'",
+      "Target": "Write-Host '=== Instalando / Reparando Microsoft Store ===' -ForegroundColor Cyan; Start-Process wsreset.exe -ArgumentList '-i' -WindowStyle Hidden; Get-AppxPackage -AllUsers Microsoft.WindowsStore | ForEach-Object { Add-AppxPackage -DisableDevelopmentMode -Register ($_.InstallLocation + '/AppXManifest.xml') -ErrorAction SilentlyContinue }; Write-Host 'Solicitud enviada a Windows. Microsoft Store se instala en segundo plano y aparecera en unos minutos; no necesitas esperar aqui.' -ForegroundColor Green; Start-Sleep -Seconds 6",
       "SilentArgs": "",
       "Essential": false
     },
@@ -433,11 +433,31 @@
     },
     {
       "Id": "amd_autodetect",
-      "Name": "AMD Drivers Auto-Detect (Radeon + Chipset)",
+      "Name": "AMD Adrenalin + Chipset (Auto-Detect, incluye GPUs antiguas)",
       "Category": "Soporte y Drivers",
-      "Description": "Detecta tu GPU/CPU AMD en este equipo y abre el instalador oficial AMD Software Adrenalin / Chipset",
+      "Description": "Detecta tu GPU/CPU AMD y abre el instalador oficial correcto: AMD Software Adrenalin / Chipset, o drivers legacy si la grafica es antigua",
       "Source": "powershell",
-      "Target": "Write-Host '=== Hardware AMD detectado en este equipo ===' -ForegroundColor Cyan; Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion | Format-Table -AutoSize; Get-CimInstance Win32_Processor | Select-Object Name | Format-Table -AutoSize; Write-Host 'Abriendo portal oficial de AMD Software Auto-Detect & Install...' -ForegroundColor Green; Start-Process 'https://www.amd.com/en/support/download/drivers.html'; Write-Host 'Nota: RDNA (RX 5000/6000/7000/9000 y Ryzen) usa Adrenalin actual; Polaris/Vega (RX 400/500) o GCN antiguas usan rama legacy o SDIO.' -ForegroundColor Yellow; Read-Host 'Presiona Enter para cerrar'",
+      "Target": "$g = Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name; Write-Host '=== Graficos detectados ===' -ForegroundColor Cyan; $g | ForEach-Object { Write-Host (' - ' + $_) }; $n = $g -join ' | '; $legacy = $n -match 'Radeon\\s*(HD\\s*[2-7]\\d{3}|R[5-9]\\s*M?\\s*[23]\\d{2}|X\\d{3,4}|9\\d{3})' -or $n -match 'ATI'; if ($legacy) { Write-Host 'GPU AMD/ATI antigua detectada: abriendo pagina oficial de drivers legacy de AMD...' -ForegroundColor Yellow; Start-Process 'https://www.amd.com/en/resources/support-articles/faqs/GPU-630.html' } else { Write-Host 'Abriendo Auto-Detect and Install de AMD (Adrenalin + Chipset): pulsa Download y ejecuta el instalador.' -ForegroundColor Green; Start-Process 'https://www.amd.com/en/support/download/drivers.html' }; Write-Host 'Esta ventana se cerrara sola en unos segundos.' -ForegroundColor DarkGray; Start-Sleep -Seconds 10",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "amd_legacy",
+      "Name": "AMD Radeon antiguas (Legacy: HD / R5-R9)",
+      "Category": "Soporte y Drivers",
+      "Description": "Drivers oficiales legacy de AMD para Radeon HD 2000-7000, R5/R7/R9 200-300 y graficas antiguas",
+      "Source": "powershell",
+      "Target": "$g = Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name; Write-Host '=== Graficos detectados ===' -ForegroundColor Cyan; $g | ForEach-Object { Write-Host (' - ' + $_) }; $n = $g -join ' | '; Write-Host 'Abriendo drivers legacy oficiales de AMD (Radeon HD 2000-7000, R5/R7/R9 200-300, Polaris/Vega antiguas): elige tu modelo y descarga la ultima version compatible.' -ForegroundColor Green; Start-Process 'https://www.amd.com/en/resources/support-articles/faqs/GPU-630.html'; Write-Host 'Esta ventana se cerrara sola en unos segundos.' -ForegroundColor DarkGray; Start-Sleep -Seconds 10",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "nvidia_legacy",
+      "Name": "NVIDIA GeForce antiguas (Legacy)",
+      "Category": "Soporte y Drivers",
+      "Description": "Buscador oficial de drivers NVIDIA para GeForce antiguas (Fermi/Kepler) con referencia de ultima version soportada",
+      "Source": "powershell",
+      "Target": "$g = Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name; Write-Host '=== Graficos detectados ===' -ForegroundColor Cyan; $g | ForEach-Object { Write-Host (' - ' + $_) }; $n = $g -join ' | '; Write-Host 'Abriendo el buscador oficial de drivers NVIDIA. Referencia: GeForce 600/700 (Kepler) hasta 425.31; GeForce 400/500 (Fermi) hasta 391.35 en Windows 10 de 64 bits.' -ForegroundColor Green; Start-Process 'https://www.nvidia.com/en-us/drivers/'; Write-Host 'Esta ventana se cerrara sola en unos segundos.' -ForegroundColor DarkGray; Start-Sleep -Seconds 12",
       "SilentArgs": "",
       "Essential": false
     },

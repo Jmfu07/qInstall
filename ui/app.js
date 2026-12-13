@@ -84,6 +84,8 @@ const CATEGORY_ICONS = {
 };
 
 const APP_ICON_ALIASES = {
+  amd_legacy: 'amd_autodetect',
+  nvidia_legacy: 'nvidia_app',
   office2024: 'office',
   office2021: 'office',
   office2019: 'office',
