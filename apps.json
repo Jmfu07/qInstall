@@ -1382,6 +1382,36 @@
       "Essential": false
     },
     {
+      "Id": "xbox_app",
+      "Name": "Xbox (App PC / LTSC)",
+      "Category": "Juegos",
+      "Description": "Aplicación oficial de Xbox y PC Game Pass para Windows (Microsoft Store, ideal para Windows LTSC)",
+      "Source": "winget",
+      "Target": "9MV0B5HZVK9Z",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "xbox_gamebar",
+      "Name": "Xbox Game Bar (LTSC)",
+      "Category": "Juegos",
+      "Description": "Superposición de juegos Win+G para grabar pantalla, capturas y rendimiento (Microsoft Store, ideal para LTSC)",
+      "Source": "winget",
+      "Target": "9NZKPSTSNW4P",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "gaming_services",
+      "Name": "Xbox Gaming Services (LTSC)",
+      "Category": "Juegos",
+      "Description": "Servicio oficial requerido por Xbox App y Game Pass en Windows 10/11 LTSC (Microsoft Store)",
+      "Source": "winget",
+      "Target": "9MWPM2CQNLHN",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
       "Id": "vcredist_aio",
       "Name": "Visual C++ AIO (2005-2022)",
       "Category": "Runtimes",

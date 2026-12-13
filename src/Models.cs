@@ -415,6 +415,9 @@ namespace Qinstall
                 Make("battlenet", "Battle.net", "Juegos", "Lanzador oficial de Blizzard Entertainment", "winget", "Blizzard.BattleNet", false),
                 Make("playnite", "Playnite", "Juegos", "Gestor de biblioteca open source que unifica Steam, Epic, GOG, EA y emuladores", "winget", "Playnite.Playnite", false),
                 Make("minecraft_launcher", "Minecraft Launcher", "Juegos", "Lanzador oficial de Minecraft (Java & Bedrock Edition)", "winget", "Mojang.MinecraftLauncher", false),
+                Make("xbox_app", "Xbox (App PC / LTSC)", "Juegos", "Aplicación oficial de Xbox y PC Game Pass para Windows (Microsoft Store, ideal para Windows LTSC)", "winget", "9MV0B5HZVK9Z", false),
+                Make("xbox_gamebar", "Xbox Game Bar (LTSC)", "Juegos", "Superposición de juegos Win+G para grabar pantalla, capturas y rendimiento (Microsoft Store, ideal para LTSC)", "winget", "9NZKPSTSNW4P", false),
+                Make("gaming_services", "Xbox Gaming Services (LTSC)", "Juegos", "Servicio oficial requerido por Xbox App y Game Pass en Windows 10/11 LTSC (Microsoft Store)", "winget", "9MWPM2CQNLHN", false),
 
                 // Runtimes
                 Make("vcredist_aio", "Visual C++ AIO (2005-2022)", "Runtimes", "Paquete todo-en-uno con todos los Visual C++ x64 y x86", "winget", "abbodi1406.vcredist", true),
