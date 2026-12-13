@@ -157,10 +157,6 @@ const BASE_GENERAL_APPS = [
   'Telegram Desktop',
   '7-Zip',
   'WinRAR',
-  'Everything',
-  'WizTree',
-  'AnyDesk',
-  'VLC Media Player',
   'PDFgear',
   'SumatraPDF',
   'Visual C++ AIO (2005-2022)',
@@ -173,11 +169,10 @@ const BASE_GENERAL_APPS = [
 const uniqApps = (...lists) => Array.from(new Set(lists.flat()));
 
 const PRESET_EXTRAS = {
-  office: ['Microsoft Office 2024', 'LibreOffice', 'Zoom Workplace', 'Google Drive'],
+  office: ['Microsoft Office 2024', 'LibreOffice', 'Zoom Workplace', 'Google Drive', 'AnyDesk'],
   gamer: ['Steam', 'Epic Games Launcher', 'Discord', 'OBS Studio', 'MSI Afterburner', 'Process Lasso'],
-  dev: ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Windows Terminal', 'Python 3.12', 'Node.js LTS', 'Notepad++', 'Microsoft PowerToys'],
-  tech: ['CrystalDiskInfo', 'CPU-Z', 'HWiNFO64', 'Rufus', 'Ventoy', 'DiskGenius', 'Revo Uninstaller', 'Autoruns (Sysinternals)', 'Malwarebytes AdwCleaner'],
-  ltsc: ['Microsoft Store (Instalar/Reparar)', 'Xbox (App PC / LTSC)', 'Xbox Game Bar (LTSC)', 'Xbox Gaming Services (LTSC)']
+  dev: ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Windows Terminal', 'Python 3.12', 'Node.js LTS', 'Notepad++', 'Everything', 'Microsoft PowerToys'],
+  tech: ['CrystalDiskInfo', 'CPU-Z', 'HWiNFO64', 'WizTree', 'Everything', 'Rufus', 'Ventoy', 'DiskGenius', 'Revo Uninstaller', 'Autoruns (Sysinternals)', 'Malwarebytes AdwCleaner', 'AnyDesk']
 };
 
 const ESSENTIAL_PRESETS = {
@@ -186,7 +181,17 @@ const ESSENTIAL_PRESETS = {
   gamer: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.gamer),
   dev: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.dev),
   tech: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.tech),
-  ltsc: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.ltsc)
+  ltsc: [
+    'Microsoft Store (Instalar/Reparar)',
+    'Xbox (App PC / LTSC)',
+    'Xbox Game Bar (LTSC)',
+    'Xbox Gaming Services (LTSC)',
+    'Visual C++ AIO (2005-2022)',
+    'DirectX Runtime',
+    '.NET Desktop Runtime 8 LTS',
+    '.NET Desktop Runtime 10 LTS',
+    'WebView2 Runtime'
+  ]
 };
 
 const PRESET_LABELS = {
