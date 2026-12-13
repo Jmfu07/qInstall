@@ -82,16 +82,6 @@
       "Essential": false
     },
     {
-      "Id": "utorrent",
-      "Name": "uTorrent Classic",
-      "Category": "Utilidades",
-      "Description": "Cliente BitTorrent clasico (descarga oficial)",
-      "Source": "url",
-      "Target": "https://download-new.utorrent.com/endpoint/utorrent/os/windows/track/stable/",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "qbittorrent",
       "Name": "qBittorrent",
       "Category": "Utilidades",
@@ -1152,16 +1142,6 @@
       "Essential": false
     },
     {
-      "Id": "devcpp_592",
-      "Name": "Dev-C++ 5.9.2 (Orwell)",
-      "Category": "IDEs y JetBrains",
-      "Description": "Version clasica Dev-C++ 5.9.2 con compilador TDM-GCC 4.8.1 integrado",
-      "Source": "url",
-      "Target": "https://sourceforge.net/projects/orwelldevcpp/files/Setup%20Releases/Dev-Cpp%205.9.2%20TDM-GCC%204.8.1%20Setup.exe/download",
-      "SilentArgs": "/S",
-      "Essential": false
-    },
-    {
       "Id": "devcpp",
       "Name": "Embarcadero Dev-C++",
       "Category": "IDEs y JetBrains",
@@ -1408,26 +1388,6 @@
       "Description": "Actualizador oficial DirectX End-User Runtime",
       "Source": "winget",
       "Target": "Microsoft.DirectX",
-      "SilentArgs": "",
-      "Essential": true
-    },
-    {
-      "Id": "vcredist",
-      "Name": "Visual C++ 2015-2022 x64",
-      "Category": "Runtimes",
-      "Description": "Librerias esenciales Visual C++ v14 (64-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2015+.x64",
-      "SilentArgs": "",
-      "Essential": true
-    },
-    {
-      "Id": "vcredist_x86",
-      "Name": "Visual C++ 2015-2022 x86",
-      "Category": "Runtimes",
-      "Description": "Librerias esenciales Visual C++ v14 (32-bit)",
-      "Source": "winget",
-      "Target": "Microsoft.VCRedist.2015+.x86",
       "SilentArgs": "",
       "Essential": true
     },

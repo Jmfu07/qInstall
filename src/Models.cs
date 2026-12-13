@@ -263,7 +263,6 @@ namespace Qinstall
                 // Utilidades
                 Make("7zip", "7-Zip", "Utilidades", "Compresor de archivos ligero y libre", "winget", "7zip.7zip", true),
                 Make("winrar", "WinRAR", "Utilidades", "Compresor clasico RAR y ZIP", "winget", "RARLab.WinRAR", false),
-                Make("utorrent", "uTorrent Classic", "Utilidades", "Cliente BitTorrent clasico (descarga oficial)", "url", "https://download-new.utorrent.com/endpoint/utorrent/os/windows/track/stable/", false),
                 Make("qbittorrent", "qBittorrent", "Utilidades", "Cliente BitTorrent libre y sin anuncios", "winget", "qBittorrent.qBittorrent", false),
                 Make("everything", "Everything", "Utilidades", "Buscador instantaneo de archivos", "winget", "voidtools.Everything", true),
                 Make("powertoys", "Microsoft PowerToys", "Utilidades", "Suite oficial de utilidades para Windows", "winget", "Microsoft.PowerToys", false),
@@ -388,7 +387,6 @@ namespace Qinstall
                 Make("sublime_text", "Sublime Text 4", "IDEs y JetBrains", "Editor de codigo ultra rapido y ligero con multiples cursores", "winget", "SublimeHQ.SublimeText.4", false),
                 Make("zed", "Zed", "IDEs y JetBrains", "Editor de codigo moderno de alto rendimiento escrito en Rust", "winget", "ZedIndustries.Zed", false),
                 Make("neovim", "Neovim", "IDEs y JetBrains", "Editor extensible basado en Vim para terminal y flujo rapido", "winget", "Neovim.Neovim", false),
-                Make("devcpp_592", "Dev-C++ 5.9.2 (Orwell)", "IDEs y JetBrains", "Version clasica Dev-C++ 5.9.2 con compilador TDM-GCC 4.8.1 integrado", "url", "https://sourceforge.net/projects/orwelldevcpp/files/Setup%20Releases/Dev-Cpp%205.9.2%20TDM-GCC%204.8.1%20Setup.exe/download", false, "/S"),
                 Make("devcpp", "Embarcadero Dev-C++", "IDEs y JetBrains", "IDE clasico y ligero para programar en C y C++", "winget", "Embarcadero.Dev-C++", false),
                 Make("codeblocks", "Code::Blocks (MinGW)", "IDEs y JetBrains", "IDE gratuito para C/C++ con compilador MinGW integrado", "winget", "CodeBlocks.CodeBlocks.MinGW", false),
                 Make("arduino_ide", "Arduino IDE 2", "IDEs y JetBrains", "Entorno oficial para programar placas Arduino y microcontroladores", "winget", "ArduinoSA.IDE.stable", false),
@@ -420,8 +418,6 @@ namespace Qinstall
                 // Runtimes
                 Make("vcredist_aio", "Visual C++ AIO (2005-2022)", "Runtimes", "Paquete todo-en-uno con todos los Visual C++ x64 y x86", "winget", "abbodi1406.vcredist", true),
                 Make("directx", "DirectX Runtime", "Runtimes", "Actualizador oficial DirectX End-User Runtime", "winget", "Microsoft.DirectX", true),
-                Make("vcredist", "Visual C++ 2015-2022 x64", "Runtimes", "Librerias esenciales Visual C++ v14 (64-bit)", "winget", "Microsoft.VCRedist.2015+.x64", true),
-                Make("vcredist_x86", "Visual C++ 2015-2022 x86", "Runtimes", "Librerias esenciales Visual C++ v14 (32-bit)", "winget", "Microsoft.VCRedist.2015+.x86", true),
                 Make("xna4", "XNA Framework 4.0", "Runtimes", "Runtime grafico Microsoft XNA para juegos clasicos", "winget", "Microsoft.XNARedist", false),
                 Make("openal", "OpenAL Audio Runtime", "Runtimes", "Libreria de audio 3D requerida por varios juegos y apps", "winget", "CreativeTechnology.OpenAL", false),
                 Make("webview2", "WebView2 Runtime", "Runtimes", "Runtime Microsoft Edge WebView2 para apps modernas", "winget", "Microsoft.EdgeWebView2Runtime", false),
