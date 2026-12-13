@@ -242,32 +242,12 @@
       "Essential": false
     },
     {
-      "Id": "partboot",
-      "Name": "PartBoot",
-      "Category": "Arranque y Reparacion",
-      "Description": "Gestor y reparador de arranque UEFI y particiones",
-      "Source": "winget",
-      "Target": "Haxllo.PartBoot",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "diskgenius",
       "Name": "DiskGenius",
       "Category": "Arranque y Reparacion",
       "Description": "Reparacion de MBR/GPT, particiones y recuperacion de datos",
       "Source": "winget",
       "Target": "Eassos.DiskGenius",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "testdisk",
-      "Name": "TestDisk",
-      "Category": "Arranque y Reparacion",
-      "Description": "Recuperacion de particiones perdidas y sector de arranque",
-      "Source": "winget",
-      "Target": "CGSecurity.TestDisk",
       "SilentArgs": "",
       "Essential": false
     },
@@ -1392,26 +1372,6 @@
       "Essential": true
     },
     {
-      "Id": "xna4",
-      "Name": "XNA Framework 4.0",
-      "Category": "Runtimes",
-      "Description": "Runtime grafico Microsoft XNA para juegos clasicos",
-      "Source": "winget",
-      "Target": "Microsoft.XNARedist",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "openal",
-      "Name": "OpenAL Audio Runtime",
-      "Category": "Runtimes",
-      "Description": "Libreria de audio 3D requerida por varios juegos y apps",
-      "Source": "winget",
-      "Target": "CreativeTechnology.OpenAL",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "webview2",
       "Name": "WebView2 Runtime",
       "Category": "Runtimes",
@@ -1458,16 +1418,6 @@
       "Description": "Java Runtime Environment 8 oficial (apps clasicas y Minecraft)",
       "Source": "winget",
       "Target": "Oracle.JavaRuntimeEnvironment",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "java11_jdk",
-      "Name": "Java 11 LTS (Temurin JDK)",
-      "Category": "Java",
-      "Description": "Eclipse Temurin JDK 11 LTS para desarrollo",
-      "Source": "winget",
-      "Target": "EclipseAdoptium.Temurin.11.JDK",
       "SilentArgs": "",
       "Essential": false
     },

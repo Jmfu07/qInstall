@@ -283,9 +283,7 @@ namespace Qinstall
 
                 // Arranque y Reparacion
                 Make("efibooteditor", "EFI Boot Editor", "Arranque y Reparacion", "Editor y reparador de entradas de arranque UEFI/EFI", "winget", "EFIBootEditor.EFIBootEditor", false),
-                Make("partboot", "PartBoot", "Arranque y Reparacion", "Gestor y reparador de arranque UEFI y particiones", "winget", "Haxllo.PartBoot", false),
                 Make("diskgenius", "DiskGenius", "Arranque y Reparacion", "Reparacion de MBR/GPT, particiones y recuperacion de datos", "winget", "Eassos.DiskGenius", false),
-                Make("testdisk", "TestDisk", "Arranque y Reparacion", "Recuperacion de particiones perdidas y sector de arranque", "winget", "CGSecurity.TestDisk", false),
                 Make("minitool_partition", "MiniTool Partition Wizard", "Arranque y Reparacion", "Gestion y reparacion de particiones y discos", "winget", "MiniTool.PartitionWizard.Free", false),
                 Make("ventoy", "Ventoy", "Arranque y Reparacion", "Crea USB multiboot con ISOs de rescate y Windows", "winget", "Ventoy.Ventoy", false),
                 Make("repair_dism_sfc", "Reparar Windows (DISM + SFC)", "Arranque y Reparacion", "Repara archivos del sistema corruptos con DISM y SFC", "powershell", "Write-Host '=== Reparando imagen de Windows (DISM) ===' -ForegroundColor Cyan; DISM /Online /Cleanup-Image /RestoreHealth; Write-Host '=== Verificando archivos del sistema (SFC) ===' -ForegroundColor Cyan; sfc /scannow; Read-Host 'Presiona Enter para cerrar'", false),
@@ -418,8 +416,6 @@ namespace Qinstall
                 // Runtimes
                 Make("vcredist_aio", "Visual C++ AIO (2005-2022)", "Runtimes", "Paquete todo-en-uno con todos los Visual C++ x64 y x86", "winget", "abbodi1406.vcredist", true),
                 Make("directx", "DirectX Runtime", "Runtimes", "Actualizador oficial DirectX End-User Runtime", "winget", "Microsoft.DirectX", true),
-                Make("xna4", "XNA Framework 4.0", "Runtimes", "Runtime grafico Microsoft XNA para juegos clasicos", "winget", "Microsoft.XNARedist", false),
-                Make("openal", "OpenAL Audio Runtime", "Runtimes", "Libreria de audio 3D requerida por varios juegos y apps", "winget", "CreativeTechnology.OpenAL", false),
                 Make("webview2", "WebView2 Runtime", "Runtimes", "Runtime Microsoft Edge WebView2 para apps modernas", "winget", "Microsoft.EdgeWebView2Runtime", false),
                 Make("dotnet8", ".NET Desktop Runtime 8 LTS", "Runtimes", "Runtime .NET 8 LTS para aplicaciones modernas", "winget", "Microsoft.DotNet.DesktopRuntime.8", false),
                 Make("dotnet10", ".NET Desktop Runtime 10 LTS", "Runtimes", "Runtime .NET 10 LTS para aplicaciones de escritorio", "winget", "Microsoft.DotNet.DesktopRuntime.10", false),
@@ -427,7 +423,6 @@ namespace Qinstall
 
                 // Java
                 Make("java8", "Java 8 (Oracle JRE)", "Java", "Java Runtime Environment 8 oficial (apps clasicas y Minecraft)", "winget", "Oracle.JavaRuntimeEnvironment", false),
-                Make("java11_jdk", "Java 11 LTS (Temurin JDK)", "Java", "Eclipse Temurin JDK 11 LTS para desarrollo", "winget", "EclipseAdoptium.Temurin.11.JDK", false),
                 Make("java17", "Java 17 LTS (Temurin JDK)", "Java", "Eclipse Temurin JDK 17 LTS para desarrollo", "winget", "EclipseAdoptium.Temurin.17.JDK", false),
                 Make("java21", "Java 21 LTS (Temurin JDK)", "Java", "Eclipse Temurin JDK 21 LTS para desarrollo", "winget", "EclipseAdoptium.Temurin.21.JDK", false),
                 Make("java25", "Java 25 LTS (Oracle JDK)", "Java", "Oracle Java SE Development Kit 25 LTS", "winget", "Oracle.JDK.25", false)
