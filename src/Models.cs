@@ -311,6 +311,9 @@ namespace Qinstall
 
                 // Seguridad y VPN
                 Make("malwarebytes", "Malwarebytes", "Seguridad y VPN", "Escaner antimalware y limpieza profunda de amenazas en Windows", "winget", "Malwarebytes.Malwarebytes", false),
+                Make("bitdefender", "Bitdefender Antivirus", "Seguridad y VPN", "Antivirus ligero con uno de los motores de detección más altos del mercado (incluye edición gratuita)", "winget", "Bitdefender.Bitdefender", false),
+                Make("adwcleaner", "Malwarebytes AdwCleaner", "Seguridad y VPN", "Escáner gratuito y rápido para eliminar adware, barras y secuestradores de navegador", "winget", "Malwarebytes.AdwCleaner", false),
+                Make("eset_nod32", "ESET NOD32 Antivirus", "Seguridad y VPN", "Antivirus muy ligero de bajo impacto en CPU/RAM, ideal para gaming y equipos antiguos", "winget", "ESET.Nod32", false),
                 Make("bitwarden", "Bitwarden", "Seguridad y VPN", "Gestor de contraseñas seguro y de codigo abierto", "winget", "Bitwarden.Bitwarden", false),
                 Make("keepassxc", "KeePassXC", "Seguridad y VPN", "Gestor de contraseñas 100% offline y cifrado local", "winget", "KeePassXCTeam.KeePassXC", false),
                 Make("protonvpn", "Proton VPN", "Seguridad y VPN", "VPN centrada en privacidad (Suiza), codigo abierto, auditada y con plan gratuito sin limite de datos", "winget", "Proton.ProtonVPN", false),

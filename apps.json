@@ -482,6 +482,36 @@
       "Essential": false
     },
     {
+      "Id": "bitdefender",
+      "Name": "Bitdefender Antivirus",
+      "Category": "Seguridad y VPN",
+      "Description": "Antivirus ligero con uno de los motores de detección más altos del mercado (incluye edición gratuita)",
+      "Source": "winget",
+      "Target": "Bitdefender.Bitdefender",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "adwcleaner",
+      "Name": "Malwarebytes AdwCleaner",
+      "Category": "Seguridad y VPN",
+      "Description": "Escáner gratuito y rápido para eliminar adware, barras y secuestradores de navegador",
+      "Source": "winget",
+      "Target": "Malwarebytes.AdwCleaner",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "eset_nod32",
+      "Name": "ESET NOD32 Antivirus",
+      "Category": "Seguridad y VPN",
+      "Description": "Antivirus muy ligero de bajo impacto en CPU/RAM, ideal para gaming y equipos antiguos",
+      "Source": "winget",
+      "Target": "ESET.Nod32",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
       "Id": "bitwarden",
       "Name": "Bitwarden",
       "Category": "Seguridad y VPN",
