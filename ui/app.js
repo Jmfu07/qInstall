@@ -198,7 +198,7 @@ function applyNyanBarPosition(bar, runner, pct) {
     bar.style.borderRadius = safe >= 99.5 ? '6px' : '6px 0 0 6px';
   }
   if (runner) {
-    runner.style.left = `clamp(16px, ${safe.toFixed(2)}%, calc(100% - 17px))`;
+    runner.style.left = `clamp(16px, ${safe.toFixed(2)}%, 100%)`;
   }
 }
 
