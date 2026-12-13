@@ -151,16 +151,43 @@ function renderMiniAppIcon(app) {
   return `<span class="app-mini-icon"><img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.parentElement.classList.add('fallback'); this.remove();"><i data-lucide="${catIcon}" class="mini-fallback-svg" style="width:13px;height:13px;"></i></span>`;
 }
 
+const BASE_GENERAL_APPS = [
+  'Google Chrome',
+  '7-Zip',
+  'VLC Media Player',
+  'SumatraPDF',
+  'Visual C++ AIO (2005-2022)',
+  'DirectX Runtime',
+  '.NET Desktop Runtime 8 LTS',
+  'WebView2 Runtime'
+];
+
+const uniqApps = (...lists) => Array.from(new Set(lists.flat()));
+
 const ESSENTIAL_PRESETS = {
-  standard: ['Google Chrome', '7-Zip', 'Everything', 'VLC Media Player', 'SumatraPDF', 'Visual Studio Code', 'Git', 'Notepad++', 'DirectX Runtime', 'Visual C++ AIO (2005-2022)'],
-  gamer: ['Opera GX', 'Discord', 'OBS Studio', 'Steam', 'Epic Games Launcher', '7-Zip', 'Process Lasso', 'Windhawk', 'DirectX Runtime', 'Visual C++ AIO (2005-2022)'],
-  dev: ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Notepad++', 'Python 3.12', 'Node.js LTS', 'Everything', 'Microsoft PowerToys', '7-Zip', 'Google Antigravity'],
-  tech: ['CrystalDiskInfo', 'CPU-Z', 'WizTree', 'Everything', 'Rufus', 'Ventoy', 'DiskGenius', 'BleachBit', 'Revo Uninstaller', 'Autoruns (Sysinternals)'],
-  office: ['Google Chrome', 'Microsoft Office 2024', 'SumatraPDF', 'Zoom Workplace', 'Telegram Desktop', '7-Zip', 'VLC Media Player']
+  standard: [...BASE_GENERAL_APPS],
+  office: uniqApps(BASE_GENERAL_APPS, ['Microsoft Office 2024', 'PDFgear', 'WhatsApp', 'Zoom Workplace', 'AnyDesk']),
+  gamer: uniqApps(BASE_GENERAL_APPS, ['Steam', 'Epic Games Launcher', 'Discord', 'OBS Studio', 'MSI Afterburner', 'Process Lasso']),
+  dev: uniqApps(BASE_GENERAL_APPS, ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Windows Terminal', 'Python 3.12', 'Node.js LTS', 'Notepad++', 'Everything', 'Microsoft PowerToys']),
+  tech: uniqApps(BASE_GENERAL_APPS, ['CrystalDiskInfo', 'CPU-Z', 'HWiNFO64', 'WizTree', 'Everything', 'Rufus', 'Ventoy', 'DiskGenius', 'Revo Uninstaller', 'Autoruns (Sysinternals)', 'Malwarebytes AdwCleaner', 'AnyDesk']),
+  ltsc: ['Microsoft Store (Instalar/Reparar)', 'Xbox (App PC / LTSC)', 'Xbox Game Bar (LTSC)', 'Xbox Gaming Services (LTSC)', 'Visual C++ AIO (2005-2022)', 'DirectX Runtime', '.NET Desktop Runtime 8 LTS', 'WebView2 Runtime']
+};
+
+const PRESET_LABELS = {
+  standard: 'Básico',
+  office: 'Oficina',
+  gamer: 'Gamer',
+  dev: 'Dev',
+  tech: 'Técnico',
+  ltsc: 'LTSC'
 };
 
 let currentPresetName = localStorage.getItem('qinstall_active_preset') || 'standard';
 let currentEssentialApps = JSON.parse(localStorage.getItem('qinstall_essentials_list') || 'null');
+let customProfiles = JSON.parse(localStorage.getItem('qinstall_custom_profiles') || '{}');
+if (!customProfiles || typeof customProfiles !== 'object' || Array.isArray(customProfiles)) {
+  customProfiles = {};
+}
 if (!Array.isArray(currentEssentialApps) || currentEssentialApps.length === 0) {
   currentEssentialApps = [...(ESSENTIAL_PRESETS[currentPresetName] || ESSENTIAL_PRESETS.standard)];
 }
@@ -648,9 +675,13 @@ function getAppTooltip(app) {
 }
 
 function getFilteredApps() {
+  let list = state.apps;
+  if (state.showSelectedOnly) {
+    list = list.filter(a => state.selectedKeys.has(a.key));
+  }
   const q = state.searchQuery.toLowerCase().trim();
-  if (!q) return state.apps;
-  return state.apps.filter(a =>
+  if (!q) return list;
+  return list.filter(a =>
     (a.name && a.name.toLowerCase().includes(q)) ||
     (a.category && a.category.toLowerCase().includes(q)) ||
     (a.description && a.description.toLowerCase().includes(q)) ||
@@ -947,7 +978,24 @@ function syncSelectionVisuals() {
 }
 
 function updateCounter() {
-  document.getElementById('selectedCount').textContent = state.selectedKeys.size;
+  const selCount = state.selectedKeys.size;
+  document.getElementById('selectedCount').textContent = selCount;
+  const selBtn = document.getElementById('filterSelectedOnly');
+  const selLbl = document.getElementById('filterSelectedOnlyLabel');
+  if (selBtn) {
+    if (selCount > 0) {
+      selBtn.style.display = 'inline-flex';
+      selBtn.classList.toggle('active', !!state.showSelectedOnly);
+      if (selLbl) selLbl.textContent = `Seleccionadas (${selCount})`;
+    } else {
+      selBtn.style.display = 'none';
+      selBtn.classList.remove('active');
+      if (state.showSelectedOnly) {
+        state.showSelectedOnly = false;
+        renderAllViews();
+      }
+    }
+  }
   const visible = getVisibleCatalogApps();
   const hdrChk = document.getElementById('tableHeaderCheck');
   if (hdrChk) {
@@ -1027,9 +1075,108 @@ function toggleEssentialsMenu(e) {
   const menu = document.getElementById('essentialsMenu');
   menu.classList.toggle('show');
   if (menu.classList.contains('show')) {
+    renderCustomProfiles();
     renderEssentialsPicker();
     updatePresetBadge();
   }
+}
+
+function getProfileDisplayName(name) {
+  if (!name) return 'Básico';
+  return PRESET_LABELS[name] || (name.charAt(0).toUpperCase() + name.slice(1));
+}
+
+function renderCustomProfiles() {
+  const wrap = document.getElementById('customProfilesList');
+  if (!wrap) return;
+  const names = Object.keys(customProfiles || {});
+  if (names.length === 0) {
+    wrap.innerHTML = '<span class="custom-profiles-empty">Aún no guardaste perfiles propios. Marca tus apps y guárdalas aquí.</span>';
+    return;
+  }
+  wrap.innerHTML = names.map(name => {
+    const count = Array.isArray(customProfiles[name]) ? customProfiles[name].length : 0;
+    const active = currentPresetName === name ? ' active' : '';
+    const enc = encodeJsArg(name);
+    return `<span class="custom-profile-pill${active}">
+      <button type="button" class="custom-profile-apply" onclick="applyNamedCustomProfile(decodeURIComponent('${enc}'))" title="Aplicar perfil (${count} apps)">${escapeHtml(name)} <small>(${count})</small></button>
+      <button type="button" class="custom-profile-del" onclick="deleteNamedCustomProfile(decodeURIComponent('${enc}'))" title="Eliminar perfil">&times;</button>
+    </span>`;
+  }).join('');
+}
+
+function saveSelectionAsNamedProfile() {
+  const inp = document.getElementById('newProfileNameInput');
+  const rawName = inp ? inp.value.trim() : '';
+  if (!rawName) {
+    showToast('Escribe un nombre para el perfil (ej. "PC Cliente").', 'warn');
+    if (inp) inp.focus();
+    return;
+  }
+  const selectedNames = [];
+  for (const app of state.apps) {
+    if (state.selectedKeys.has(app.key)) selectedNames.push(app.name);
+  }
+  const listToSave = selectedNames.length > 0 ? selectedNames : [...currentEssentialApps];
+  if (listToSave.length === 0) {
+    showToast('Selecciona al menos 1 aplicación en el catálogo para guardarla.', 'warn');
+    return;
+  }
+  customProfiles[rawName] = listToSave;
+  currentPresetName = rawName;
+  currentEssentialApps = [...listToSave];
+  localStorage.setItem('qinstall_custom_profiles', JSON.stringify(customProfiles));
+  localStorage.setItem('qinstall_active_preset', currentPresetName);
+  localStorage.setItem('qinstall_essentials_list', JSON.stringify(currentEssentialApps));
+  persistPortableProfiles();
+  if (inp) inp.value = '';
+  renderCustomProfiles();
+  renderEssentialsPicker();
+  updatePresetBadge();
+  showToast(`Perfil "${rawName}" guardado en profiles.json (${listToSave.length} apps).`, 'success');
+}
+
+function applyNamedCustomProfile(name) {
+  const list = customProfiles && customProfiles[name];
+  if (!Array.isArray(list) || list.length === 0) return;
+  currentPresetName = name;
+  currentEssentialApps = [...list];
+  localStorage.setItem('qinstall_active_preset', currentPresetName);
+  localStorage.setItem('qinstall_essentials_list', JSON.stringify(currentEssentialApps));
+  persistPortableProfiles();
+  updatePresetBadge();
+  renderCustomProfiles();
+  renderEssentialsPicker();
+  document.getElementById('filterEssentials').classList.remove('active');
+  toggleEssentials();
+  document.getElementById('essentialsMenu').classList.remove('show');
+  showToast(`Perfil "${name}" aplicado (${state.selectedKeys.size} por instalar).`, 'info');
+}
+
+function deleteNamedCustomProfile(name) {
+  if (!customProfiles || !customProfiles[name]) return;
+  delete customProfiles[name];
+  localStorage.setItem('qinstall_custom_profiles', JSON.stringify(customProfiles));
+  if (currentPresetName === name) {
+    currentPresetName = 'standard';
+    currentEssentialApps = [...ESSENTIAL_PRESETS.standard];
+    localStorage.setItem('qinstall_active_preset', currentPresetName);
+    localStorage.setItem('qinstall_essentials_list', JSON.stringify(currentEssentialApps));
+  }
+  persistPortableProfiles();
+  renderCustomProfiles();
+  updatePresetBadge();
+  showToast(`Perfil "${name}" eliminado.`, 'info');
+}
+
+function toggleSelectedOnlyFilter() {
+  if (state.selectedKeys.size === 0) {
+    state.showSelectedOnly = false;
+  } else {
+    state.showSelectedOnly = !state.showSelectedOnly;
+  }
+  renderAllViews();
+  updateCounter();
 }
 
 function renderEssentialsPicker() {
@@ -1071,21 +1218,23 @@ function applyEssentialPreset(presetKey) {
   localStorage.setItem('qinstall_essentials_list', JSON.stringify(currentEssentialApps));
   persistPortableProfiles();
   updatePresetBadge();
+  renderCustomProfiles();
   renderEssentialsPicker();
   document.getElementById('filterEssentials').classList.remove('active');
   toggleEssentials();
   document.getElementById('essentialsMenu').classList.remove('show');
-  showToast(`Perfil "${presetKey}" aplicado y guardado en profiles.json (${state.selectedKeys.size} por instalar).`, 'info');
+  showToast(`Perfil "${getProfileDisplayName(presetKey)}" aplicado (${state.selectedKeys.size} por instalar).`, 'info');
 }
 
 function saveCustomEssentials() {
   localStorage.setItem('qinstall_active_preset', currentPresetName);
   localStorage.setItem('qinstall_essentials_list', JSON.stringify(currentEssentialApps));
   persistPortableProfiles();
+  updatePresetBadge();
   document.getElementById('filterEssentials').classList.remove('active');
   toggleEssentials();
   document.getElementById('essentialsMenu').classList.remove('show');
-  showToast(`Esenciales guardados en profiles.json (${currentEssentialApps.length} apps).`, 'success');
+  showToast(`Perfil "${getProfileDisplayName(currentPresetName)}" guardado (${currentEssentialApps.length} apps).`, 'success');
 }
 
 function resetEssentialsToDefault() {
@@ -1093,8 +1242,11 @@ function resetEssentialsToDefault() {
 }
 
 function updatePresetBadge() {
+  const label = getProfileDisplayName(currentPresetName);
   const badge = document.getElementById('currentPresetBadge');
-  if (badge) badge.textContent = currentPresetName.charAt(0).toUpperCase() + currentPresetName.slice(1);
+  if (badge) badge.textContent = label;
+  const btnLbl = document.getElementById('essentialsBtnLabel');
+  if (btnLbl) btnLbl.textContent = label;
   document.querySelectorAll('.btn-preset').forEach(b => {
     b.classList.toggle('active', b.dataset.preset === currentPresetName);
   });
@@ -1117,7 +1269,9 @@ function clearSelection() {
   if (state.isBusy) return;
   state.selectedKeys.clear();
   state.selectedOnlineMap.clear();
+  state.showSelectedOnly = false;
   document.getElementById('filterEssentials').classList.remove('active');
+  renderAllViews();
   syncSelectionVisuals();
   updateCounter();
 }
@@ -1529,6 +1683,7 @@ function persistPortableProfiles() {
     action: 'saveProfiles',
     activePreset: currentPresetName,
     customApps: currentEssentialApps,
+    customProfiles: customProfiles,
     silent: document.getElementById('chkSilent').checked,
     upgrade: document.getElementById('chkUpgrade').checked,
     theme: state.themeMode,
@@ -1538,6 +1693,10 @@ function persistPortableProfiles() {
 
 function applyPortableProfiles(p) {
   if (!p) return;
+  if (p.customProfiles && typeof p.customProfiles === 'object' && !Array.isArray(p.customProfiles)) {
+    customProfiles = { ...p.customProfiles };
+    localStorage.setItem('qinstall_custom_profiles', JSON.stringify(customProfiles));
+  }
   if (p.activePreset) {
     currentPresetName = p.activePreset;
     localStorage.setItem('qinstall_active_preset', currentPresetName);
@@ -1546,6 +1705,7 @@ function applyPortableProfiles(p) {
     currentEssentialApps = [...p.customApps];
     localStorage.setItem('qinstall_essentials_list', JSON.stringify(currentEssentialApps));
   }
+  updatePresetBadge();
   if (typeof p.silent === 'boolean') document.getElementById('chkSilent').checked = p.silent;
   if (typeof p.upgrade === 'boolean') document.getElementById('chkUpgrade').checked = p.upgrade;
   if (p.theme && (p.theme === 'dark' || p.theme === 'light' || p.theme === 'system')) {
@@ -2313,6 +2473,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
   } catch {}
 
   applyTheme(state.themeMode);
+  updatePresetBadge();
   switchView(state.viewMode, false);
   refreshIcons();
   startSmoothLoader(true);

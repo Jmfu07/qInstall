@@ -195,11 +195,11 @@
       <div class="toolbar-filters">
         <div class="essentials-dropdown-wrap" id="essentialsWrap">
           <div class="essentials-split-btn">
-            <button class="btn-chip btn-essentials-main" id="filterEssentials" onclick="toggleEssentials()" title="Alternar selección de esenciales">
+            <button class="btn-chip btn-essentials-main" id="filterEssentials" onclick="toggleEssentials()" title="Aplicar o quitar selección del perfil activo">
               <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
-              <span>Esenciales</span>
+              <span id="essentialsBtnLabel">Básico</span>
             </button>
-            <button class="btn-essentials-arrow" onclick="toggleEssentialsMenu(event)" title="Perfiles y configuración de esenciales">
+            <button class="btn-essentials-arrow" onclick="toggleEssentialsMenu(event)" title="Elegir o crear perfiles de instalación">
               <i data-lucide="chevron-down" style="width: 12px; height: 12px;"></i>
             </button>
           </div>
@@ -208,22 +208,30 @@
             <div class="essentials-menu-header">
               <div style="display:flex; align-items:center; gap:6px;">
                 <i data-lucide="sliders" style="width: 13px; height: 13px; color: var(--primary);"></i>
-                <span>Configurar Esenciales</span>
+                <span>Perfiles de Instalación</span>
               </div>
-              <span class="essentials-preset-badge" id="currentPresetBadge">Estándar</span>
+              <span class="essentials-preset-badge" id="currentPresetBadge">Básico</span>
             </div>
 
-            <div class="essentials-section-label">Perfiles Predefinidos</div>
+            <div class="essentials-section-label">Perfiles Predefinidos (incluyen base general)</div>
             <div class="essentials-presets-row">
-              <button class="btn-preset" data-preset="standard" onclick="applyEssentialPreset('standard')"><i data-lucide="sparkles" style="width: 11px; height: 11px;"></i> Estándar</button>
+              <button class="btn-preset" data-preset="standard" onclick="applyEssentialPreset('standard')"><i data-lucide="sparkles" style="width: 11px; height: 11px;"></i> Básico</button>
+              <button class="btn-preset" data-preset="office" onclick="applyEssentialPreset('office')"><i data-lucide="briefcase" style="width: 11px; height: 11px;"></i> Oficina</button>
               <button class="btn-preset" data-preset="gamer" onclick="applyEssentialPreset('gamer')"><i data-lucide="gamepad-2" style="width: 11px; height: 11px;"></i> Gamer</button>
               <button class="btn-preset" data-preset="dev" onclick="applyEssentialPreset('dev')"><i data-lucide="code-2" style="width: 11px; height: 11px;"></i> Dev</button>
               <button class="btn-preset" data-preset="tech" onclick="applyEssentialPreset('tech')"><i data-lucide="wrench" style="width: 11px; height: 11px;"></i> Técnico</button>
-              <button class="btn-preset" data-preset="office" onclick="applyEssentialPreset('office')"><i data-lucide="briefcase" style="width: 11px; height: 11px;"></i> Oficina</button>
+              <button class="btn-preset" data-preset="ltsc" onclick="applyEssentialPreset('ltsc')"><i data-lucide="box" style="width: 11px; height: 11px;"></i> LTSC</button>
             </div>
 
+            <div class="essentials-section-label">Mis Perfiles Guardados (en profiles.json)</div>
+            <div class="custom-profile-save-row">
+              <input type="text" id="newProfileNameInput" class="essentials-search-input" style="margin:0; flex:1;" placeholder="Nombre (ej. PC Cliente)..." maxlength="32">
+              <button type="button" class="btn-tool" style="height:28px; padding:0 9px; font-size:11px; flex-shrink:0;" onclick="saveSelectionAsNamedProfile()" title="Guarda las apps marcadas actualmente como un nuevo perfil">+ Guardar selección</button>
+            </div>
+            <div class="custom-profiles-row" id="customProfilesList"></div>
+
             <div class="essentials-section-label" style="display:flex; justify-content:space-between; align-items:center;">
-              <span>Selección de Apps</span>
+              <span>Editar Apps del Perfil</span>
               <span id="essentialsCountLabel" style="color:var(--primary); font-family:'Cascadia Code', monospace; font-size:10px;">0 apps</span>
             </div>
 
@@ -237,6 +245,11 @@
             </div>
           </div>
         </div>
+
+        <button class="btn-chip" id="filterSelectedOnly" onclick="toggleSelectedOnlyFilter()" title="Mostrar solo las aplicaciones seleccionadas" style="display: none;">
+          <i data-lucide="check-square" style="width: 14px; height: 14px;"></i>
+          <span id="filterSelectedOnlyLabel">Seleccionadas (0)</span>
+        </button>
 
         <button class="btn-chip" onclick="clearSelection()" title="Limpiar selección">
           <i data-lucide="x-circle" style="width: 14px; height: 14px;"></i>

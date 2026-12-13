@@ -1843,6 +1843,34 @@ namespace Qinstall
                 data["upgrade"] = GetBool(msg, "upgrade", true);
                 data["theme"] = GetStr(msg, "theme");
                 data["viewMode"] = GetStr(msg, "viewMode");
+                if (msg != null && msg.ContainsKey("customProfiles"))
+                {
+                    Dictionary<string, object> rawMap = msg["customProfiles"] as Dictionary<string, object>;
+                    if (rawMap != null)
+                    {
+                        Dictionary<string, List<string>> cleanMap = new Dictionary<string, List<string>>();
+                        foreach (KeyValuePair<string, object> kv in rawMap)
+                        {
+                            string pName = (kv.Key ?? string.Empty).Trim();
+                            if (string.IsNullOrEmpty(pName)) continue;
+                            List<string> items = new List<string>();
+                            System.Collections.IEnumerable seq = kv.Value as System.Collections.IEnumerable;
+                            if (seq != null && !(kv.Value is string))
+                            {
+                                foreach (object o in seq)
+                                {
+                                    if (o != null)
+                                    {
+                                        string s = o.ToString().Trim();
+                                        if (!string.IsNullOrEmpty(s)) items.Add(s);
+                                    }
+                                }
+                            }
+                            if (items.Count > 0) cleanMap[pName] = items;
+                        }
+                        data["customProfiles"] = cleanMap;
+                    }
+                }
                 data["updatedAt"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
                 string path = AppCatalog.GetProfilesPath();
