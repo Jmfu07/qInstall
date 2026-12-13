@@ -214,13 +214,18 @@
             </div>
 
             <div class="essentials-section-label">Perfiles Predefinidos (incluyen base general)</div>
-            <div class="essentials-presets-row">
-              <button class="btn-preset" data-preset="standard" onclick="applyEssentialPreset('standard')"><i data-lucide="sparkles" style="width: 11px; height: 11px;"></i> Básico</button>
-              <button class="btn-preset" data-preset="office" onclick="applyEssentialPreset('office')"><i data-lucide="briefcase" style="width: 11px; height: 11px;"></i> Oficina</button>
-              <button class="btn-preset" data-preset="gamer" onclick="applyEssentialPreset('gamer')"><i data-lucide="gamepad-2" style="width: 11px; height: 11px;"></i> Gamer</button>
-              <button class="btn-preset" data-preset="dev" onclick="applyEssentialPreset('dev')"><i data-lucide="code-2" style="width: 11px; height: 11px;"></i> Dev</button>
-              <button class="btn-preset" data-preset="tech" onclick="applyEssentialPreset('tech')"><i data-lucide="wrench" style="width: 11px; height: 11px;"></i> Técnico</button>
-              <button class="btn-preset" data-preset="ltsc" onclick="applyEssentialPreset('ltsc')"><i data-lucide="box" style="width: 11px; height: 11px;"></i> LTSC</button>
+            <div class="essentials-presets-row" onmouseleave="previewActiveProfile()">
+              <button class="btn-preset" data-preset="standard" onmouseenter="previewPresetApps('standard')" onclick="applyEssentialPreset('standard')"><i data-lucide="sparkles" style="width: 11px; height: 11px;"></i> Básico</button>
+              <button class="btn-preset" data-preset="office" onmouseenter="previewPresetApps('office')" onclick="applyEssentialPreset('office')"><i data-lucide="briefcase" style="width: 11px; height: 11px;"></i> Oficina</button>
+              <button class="btn-preset" data-preset="gamer" onmouseenter="previewPresetApps('gamer')" onclick="applyEssentialPreset('gamer')"><i data-lucide="gamepad-2" style="width: 11px; height: 11px;"></i> Gamer</button>
+              <button class="btn-preset" data-preset="dev" onmouseenter="previewPresetApps('dev')" onclick="applyEssentialPreset('dev')"><i data-lucide="code-2" style="width: 11px; height: 11px;"></i> Dev</button>
+              <button class="btn-preset" data-preset="tech" onmouseenter="previewPresetApps('tech')" onclick="applyEssentialPreset('tech')"><i data-lucide="wrench" style="width: 11px; height: 11px;"></i> Técnico</button>
+              <button class="btn-preset" data-preset="ltsc" onmouseenter="previewPresetApps('ltsc')" onclick="applyEssentialPreset('ltsc')"><i data-lucide="box" style="width: 11px; height: 11px;"></i> LTSC</button>
+            </div>
+
+            <div class="profile-preview-box" id="profilePreviewBox">
+              <div class="profile-preview-title" id="profilePreviewTitle">Este perfil incluye:</div>
+              <div class="profile-preview-chips" id="profilePreviewChips"></div>
             </div>
 
             <div class="essentials-section-label">Mis Perfiles Guardados (en profiles.json)</div>

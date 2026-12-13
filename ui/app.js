@@ -153,12 +153,20 @@ function renderMiniAppIcon(app) {
 
 const BASE_GENERAL_APPS = [
   'Google Chrome',
+  'WhatsApp',
+  'Telegram Desktop',
   '7-Zip',
+  'WinRAR',
+  'Everything',
+  'WizTree',
+  'AnyDesk',
   'VLC Media Player',
+  'PDFgear',
   'SumatraPDF',
   'Visual C++ AIO (2005-2022)',
   'DirectX Runtime',
   '.NET Desktop Runtime 8 LTS',
+  '.NET Desktop Runtime 10 LTS',
   'WebView2 Runtime'
 ];
 
@@ -166,11 +174,11 @@ const uniqApps = (...lists) => Array.from(new Set(lists.flat()));
 
 const ESSENTIAL_PRESETS = {
   standard: [...BASE_GENERAL_APPS],
-  office: uniqApps(BASE_GENERAL_APPS, ['Microsoft Office 2024', 'PDFgear', 'WhatsApp', 'Zoom Workplace', 'AnyDesk']),
+  office: uniqApps(BASE_GENERAL_APPS, ['Microsoft Office 2024', 'LibreOffice', 'Zoom Workplace', 'Google Drive']),
   gamer: uniqApps(BASE_GENERAL_APPS, ['Steam', 'Epic Games Launcher', 'Discord', 'OBS Studio', 'MSI Afterburner', 'Process Lasso']),
-  dev: uniqApps(BASE_GENERAL_APPS, ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Windows Terminal', 'Python 3.12', 'Node.js LTS', 'Notepad++', 'Everything', 'Microsoft PowerToys']),
-  tech: uniqApps(BASE_GENERAL_APPS, ['CrystalDiskInfo', 'CPU-Z', 'HWiNFO64', 'WizTree', 'Everything', 'Rufus', 'Ventoy', 'DiskGenius', 'Revo Uninstaller', 'Autoruns (Sysinternals)', 'Malwarebytes AdwCleaner', 'AnyDesk']),
-  ltsc: ['Microsoft Store (Instalar/Reparar)', 'Xbox (App PC / LTSC)', 'Xbox Game Bar (LTSC)', 'Xbox Gaming Services (LTSC)', 'Visual C++ AIO (2005-2022)', 'DirectX Runtime', '.NET Desktop Runtime 8 LTS', 'WebView2 Runtime']
+  dev: uniqApps(BASE_GENERAL_APPS, ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Windows Terminal', 'Python 3.12', 'Node.js LTS', 'Notepad++', 'Microsoft PowerToys']),
+  tech: uniqApps(BASE_GENERAL_APPS, ['CrystalDiskInfo', 'CPU-Z', 'HWiNFO64', 'Rufus', 'Ventoy', 'DiskGenius', 'Revo Uninstaller', 'Autoruns (Sysinternals)', 'Malwarebytes AdwCleaner']),
+  ltsc: ['Microsoft Store (Instalar/Reparar)', 'Xbox (App PC / LTSC)', 'Xbox Game Bar (LTSC)', 'Xbox Gaming Services (LTSC)', 'Visual C++ AIO (2005-2022)', 'DirectX Runtime', '.NET Desktop Runtime 8 LTS', '.NET Desktop Runtime 10 LTS', 'WebView2 Runtime']
 };
 
 const PRESET_LABELS = {
@@ -1078,12 +1086,51 @@ function toggleEssentialsMenu(e) {
     renderCustomProfiles();
     renderEssentialsPicker();
     updatePresetBadge();
+    previewActiveProfile();
   }
 }
 
 function getProfileDisplayName(name) {
   if (!name) return 'Básico';
   return PRESET_LABELS[name] || (name.charAt(0).toUpperCase() + name.slice(1));
+}
+
+function renderProfilePreview(label, appList) {
+  const titleEl = document.getElementById('profilePreviewTitle');
+  const chipsEl = document.getElementById('profilePreviewChips');
+  if (!titleEl || !chipsEl) return;
+  const list = Array.isArray(appList) ? appList : [];
+  const installedSet = new Set((state.apps || []).filter(a => a && a.installed).map(a => a.name));
+  const pendingCount = list.filter(n => !installedSet.has(n)).length;
+
+  titleEl.textContent = list.length === 0
+    ? `${label}: sin aplicaciones`
+    : `${label} trae ${list.length} apps (${pendingCount} por instalar):`;
+
+  if (list.length === 0) {
+    chipsEl.innerHTML = '<span class="custom-profiles-empty">Marca apps abajo o en el catálogo.</span>';
+    return;
+  }
+  chipsEl.innerHTML = list.map(name => {
+    const isInst = installedSet.has(name);
+    const tip = isInst ? 'Ya instalada en esta PC' : 'Se marcará para instalar';
+    return `<span class="profile-preview-chip${isInst ? ' installed' : ''}" title="${tip}">${isInst ? '✓ ' : ''}${escapeHtml(name)}</span>`;
+  }).join('');
+}
+
+function previewPresetApps(presetKey) {
+  if (!ESSENTIAL_PRESETS[presetKey]) return;
+  renderProfilePreview(getProfileDisplayName(presetKey), ESSENTIAL_PRESETS[presetKey]);
+}
+
+function previewCustomProfileApps(name) {
+  const list = customProfiles && customProfiles[name];
+  if (!Array.isArray(list)) return;
+  renderProfilePreview(name, list);
+}
+
+function previewActiveProfile() {
+  renderProfilePreview(getProfileDisplayName(currentPresetName), currentEssentialApps);
 }
 
 function renderCustomProfiles() {
@@ -1098,7 +1145,7 @@ function renderCustomProfiles() {
     const count = Array.isArray(customProfiles[name]) ? customProfiles[name].length : 0;
     const active = currentPresetName === name ? ' active' : '';
     const enc = encodeJsArg(name);
-    return `<span class="custom-profile-pill${active}">
+    return `<span class="custom-profile-pill${active}" onmouseenter="previewCustomProfileApps(decodeURIComponent('${enc}'))" onmouseleave="previewActiveProfile()">
       <button type="button" class="custom-profile-apply" onclick="applyNamedCustomProfile(decodeURIComponent('${enc}'))" title="Aplicar perfil (${count} apps)">${escapeHtml(name)} <small>(${count})</small></button>
       <button type="button" class="custom-profile-del" onclick="deleteNamedCustomProfile(decodeURIComponent('${enc}'))" title="Eliminar perfil">&times;</button>
     </span>`;
@@ -1207,6 +1254,7 @@ function togglePickerApp(name, checked) {
   }
   currentPresetName = 'Personalizado';
   updatePresetBadge();
+  previewActiveProfile();
   document.getElementById('essentialsCountLabel').textContent = `${currentEssentialApps.length} apps`;
 }
 
