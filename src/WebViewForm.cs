@@ -20,6 +20,35 @@ namespace Qinstall
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr CreateFile(
+            string lpFileName,
+            uint dwDesiredAccess,
+            uint dwShareMode,
+            IntPtr lpSecurityAttributes,
+            uint dwCreationDisposition,
+            uint dwFlagsAndAttributes,
+            IntPtr hTemplateFile);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool DeviceIoControl(
+            IntPtr hDevice,
+            uint dwIoControlCode,
+            byte[] lpInBuffer,
+            int nInBufferSize,
+            byte[] lpOutBuffer,
+            int nOutBufferSize,
+            out int lpBytesReturned,
+            IntPtr lpOverlapped);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool CloseHandle(IntPtr hObject);
+
+        private const uint FILE_SHARE_READ = 0x00000001;
+        private const uint FILE_SHARE_WRITE = 0x00000002;
+        private const uint OPEN_EXISTING = 3;
+        private const uint IOCTL_STORAGE_QUERY_PROPERTY = 0x002D1400;
+
         private const int DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19;
         private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 
@@ -1938,6 +1967,111 @@ namespace Qinstall
             };
         }
 
+        private static int GetDriveBusType(string driveRoot)
+        {
+            if (string.IsNullOrWhiteSpace(driveRoot) || driveRoot.Length < 2) return -1;
+            string volPath = "\\\\.\\" + driveRoot.Substring(0, 2);
+            IntPtr handle = CreateFile(volPath, 0, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+            if (handle == IntPtr.Zero || handle == new IntPtr(-1)) return -1;
+            try
+            {
+                // STORAGE_PROPERTY_QUERY: PropertyId = 0 (StorageDeviceProperty), QueryType = 0 (PropertyStandardQuery)
+                byte[] query = new byte[12];
+                byte[] outBuf = new byte[512];
+                int returned;
+                if (DeviceIoControl(handle, IOCTL_STORAGE_QUERY_PROPERTY, query, query.Length, outBuf, outBuf.Length, out returned, IntPtr.Zero))
+                {
+                    // Offset 28 en STORAGE_DEVICE_DESCRIPTOR = STORAGE_BUS_TYPE (4=1394, 7=USB, 12=SD, 13=MMC)
+                    if (returned > 28) return outBuf[28];
+                }
+            }
+            catch { }
+            finally
+            {
+                try { CloseHandle(handle); } catch { }
+            }
+            return -1;
+        }
+
+        private static bool HasOperatingSystemInstalled(string root)
+        {
+            if (string.IsNullOrWhiteSpace(root)) return true;
+            try
+            {
+                string sysRoot = Path.GetPathRoot(Environment.SystemDirectory);
+                if (!string.IsNullOrEmpty(sysRoot) && string.Equals(root, sysRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+                // Otra instalacion de Windows (dual-boot)
+                if (Directory.Exists(Path.Combine(root, "Windows", "System32")) ||
+                    File.Exists(Path.Combine(root, "Windows", "explorer.exe")))
+                {
+                    return true;
+                }
+                // Instalacion de Linux (ext/btrfs montado en Windows o raiz Linux)
+                bool hasEtc = Directory.Exists(Path.Combine(root, "etc"));
+                bool hasUsr = Directory.Exists(Path.Combine(root, "usr"));
+                bool hasBin = Directory.Exists(Path.Combine(root, "bin"));
+                bool hasVar = Directory.Exists(Path.Combine(root, "var"));
+                bool hasGrub = Directory.Exists(Path.Combine(root, "boot", "grub")) || Directory.Exists(Path.Combine(root, "boot", "grub2"));
+                if (hasEtc && (hasUsr || (hasBin && hasVar) || hasGrub))
+                {
+                    return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool ValidatePortableTargetDrive(DriveInfo d, out string driveKind, out bool isExternalUsbOrSd, out string rejectReason)
+        {
+            driveKind = "PENDRIVE USB";
+            isExternalUsbOrSd = false;
+            rejectReason = string.Empty;
+
+            if (d == null || !d.IsReady)
+            {
+                rejectReason = "La unidad destino no esta lista.";
+                return false;
+            }
+
+            string root = d.RootDirectory.FullName;
+            if (HasOperatingSystemInstalled(root))
+            {
+                rejectReason = "No se permite usar una unidad donde este instalado Windows o Linux. Elige un pendrive USB, memoria SD o disco/SSD externo.";
+                return false;
+            }
+
+            if (d.DriveType != DriveType.Removable && d.DriveType != DriveType.Fixed)
+            {
+                rejectReason = "Solo se permiten pendrives USB, memorias SD y discos/SSD externos extraibles.";
+                return false;
+            }
+
+            int busType = GetDriveBusType(root);
+            bool isSd = (busType == 12 || busType == 13); // SD / MMC
+            bool isUsbBus = (busType == 7 || busType == 4); // USB / 1394
+
+            if (d.DriveType == DriveType.Removable)
+            {
+                isExternalUsbOrSd = true;
+                driveKind = isSd ? "TARJETA SD" : "PENDRIVE USB";
+                return true;
+            }
+
+            // DriveType.Fixed: solo permitir si es disco duro o SSD externo por USB / SD / MMC / 1394
+            if (isSd || isUsbBus)
+            {
+                isExternalUsbOrSd = true;
+                driveKind = isSd ? "TARJETA SD" : "DISCO / SSD EXT";
+                return true;
+            }
+
+            rejectReason = "Solo se permiten pendrives USB, memorias SD y discos/SSD externos extraibles (los discos internos no estan permitidos).";
+            return false;
+        }
+
         private void HandleListDrives()
         {
             List<object> list = new List<object>();
@@ -1950,14 +2084,17 @@ namespace Qinstall
                 for (int i = 0; i < drives.Length; i++)
                 {
                     DriveInfo d = drives[i];
-                    if (!d.IsReady) continue;
-                    if (d.DriveType != DriveType.Removable && d.DriveType != DriveType.Fixed) continue;
+                    string driveKind;
+                    bool isExt;
+                    string rejectReason;
+                    if (!ValidatePortableTargetDrive(d, out driveKind, out isExt, out rejectReason)) continue;
 
                     bool isCurrent = string.Equals(d.RootDirectory.FullName, currentRoot, StringComparison.OrdinalIgnoreCase);
                     bool isUsb = d.DriveType == DriveType.Removable;
                     bool meetsMin = d.TotalSize >= InstallerEngine.MinPortableDriveBytes && d.AvailableFreeSpace >= InstallerEngine.MinPortableDriveBytes;
                     bool meetsRecommended = d.TotalSize >= InstallerEngine.RecommendedPortableDriveBytes && d.AvailableFreeSpace >= InstallerEngine.RecommendedPortableDriveBytes;
-                    string label = string.IsNullOrWhiteSpace(d.VolumeLabel) ? (isUsb ? "Pendrive USB" : "Disco local / externo") : d.VolumeLabel;
+                    string defaultLabel = driveKind == "TARJETA SD" ? "Memoria SD" : (isUsb ? "Pendrive USB" : "Disco / SSD externo");
+                    string label = string.IsNullOrWhiteSpace(d.VolumeLabel) ? defaultLabel : d.VolumeLabel;
                     string defaultDest = Path.Combine(d.RootDirectory.FullName, "Qinstall");
 
                     list.Add(new Dictionary<string, object>
@@ -1966,6 +2103,7 @@ namespace Qinstall
                         { "letter", d.Name.TrimEnd('\\') },
                         { "label", label },
                         { "isUsb", isUsb },
+                        { "driveKind", driveKind },
                         { "isCurrent", isCurrent },
                         { "meetsMin", meetsMin },
                         { "meetsRecommended", meetsRecommended },
@@ -1977,7 +2115,7 @@ namespace Qinstall
             }
             catch { }
 
-            // Mostrar pendrives USB primero
+            // Mostrar pendrives USB y tarjetas SD primero, luego discos/SSD externos
             list.Sort(delegate(object a, object b)
             {
                 Dictionary<string, object> da = (Dictionary<string, object>)a;
@@ -2002,18 +2140,29 @@ namespace Qinstall
             {
                 using (FolderBrowserDialog fbd = new FolderBrowserDialog())
                 {
-                    fbd.Description = "Selecciona tu pendrive USB o disco externo para copiar qInstall portable";
+                    fbd.Description = "Selecciona un pendrive USB, memoria SD o disco/SSD externo para copiar qInstall portable";
                     fbd.ShowNewFolderButton = true;
                     if (fbd.ShowDialog(this) == DialogResult.OK && !string.IsNullOrWhiteSpace(fbd.SelectedPath))
                     {
                         string chosen = fbd.SelectedPath.Trim();
-                        // Si eligio la raiz de una unidad (ej. E:\), sugerir E:\Qinstall
                         try
                         {
                             string root = Path.GetPathRoot(chosen);
-                            if (string.Equals(chosen.TrimEnd('\\') + "\\", root, StringComparison.OrdinalIgnoreCase))
+                            if (!string.IsNullOrEmpty(root))
                             {
-                                chosen = Path.Combine(root, "Qinstall");
+                                DriveInfo pickedDrive = new DriveInfo(root);
+                                string kind;
+                                bool isExt;
+                                string rejectReason;
+                                if (!ValidatePortableTargetDrive(pickedDrive, out kind, out isExt, out rejectReason))
+                                {
+                                    PostToast(rejectReason, "warn");
+                                    return;
+                                }
+                                if (string.Equals(chosen.TrimEnd('\\') + "\\", root, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    chosen = Path.Combine(root, "Qinstall");
+                                }
                             }
                         }
                         catch { }
@@ -2041,7 +2190,7 @@ namespace Qinstall
 
             if (string.IsNullOrWhiteSpace(destRaw))
             {
-                PostToast("Selecciona un pendrive o carpeta destino.", "warn");
+                PostToast("Selecciona un pendrive USB, memoria SD o disco/SSD externo.", "warn");
                 return;
             }
 
@@ -2065,16 +2214,25 @@ namespace Qinstall
                 return;
             }
 
-            // Requisito minimo obligatorio: 2 GB de capacidad y 2 GB libres en la unidad destino (4 GB recomendados)
+            // Validar unidad extraible (pendrive USB, memoria SD, disco/SSD externo) sin Windows ni Linux y minimo 2 GB
             try
             {
                 string destRoot = Path.GetPathRoot(destDir);
                 if (!string.IsNullOrEmpty(destRoot))
                 {
                     DriveInfo destDrive = new DriveInfo(destRoot);
-                    if (!destDrive.IsReady)
+                    string kind;
+                    bool isExt;
+                    string rejectReason;
+                    if (!ValidatePortableTargetDrive(destDrive, out kind, out isExt, out rejectReason))
                     {
-                        PostToast("La unidad destino no esta lista.", "warn");
+                        PostMessage(new Dictionary<string, object>
+                        {
+                            { "type", "exportDone" },
+                            { "success", false },
+                            { "path", destDir },
+                            { "message", rejectReason }
+                        });
                         return;
                     }
                     if (destDrive.TotalSize < InstallerEngine.MinPortableDriveBytes)

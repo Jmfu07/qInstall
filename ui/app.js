@@ -2439,7 +2439,7 @@ function renderExportDrivesList(drives) {
   if (!listEl) return;
 
   if (!drives || drives.length === 0) {
-    listEl.innerHTML = '<div style="font-size:12px; color:var(--text-muted); padding:8px;">No se detectaron unidades listas. Conecta tu pendrive o disco externo y pulsa <b>Re-escanear</b>, o usa <b>Examinar...</b></div>';
+    listEl.innerHTML = '<div style="font-size:12px; color:var(--text-muted); padding:8px;">No se detectaron pendrives USB, memorias SD ni discos/SSD externos (las unidades con Windows o Linux están excluidas). Conecta tu unidad y pulsa <b>Re-escanear</b>.</div>';
     return;
   }
 
@@ -2461,9 +2461,10 @@ function renderExportDrivesList(drives) {
     const iconName = d.isUsb ? 'usb' : 'hard-drive';
     const iconCls = d.isUsb ? 'usb' : 'hdd';
     const badgeCls = !meetsMin ? 'blocked' : (!meetsRec ? 'tight' : (d.isUsb ? 'usb' : 'hdd'));
+    const kindText = d.driveKind || (d.isUsb ? 'PENDRIVE USB' : 'DISCO / SSD EXT');
     const badgeText = !meetsMin
       ? '< 2 GB · NO APTO'
-      : (!meetsRec ? 'AJUSTADO (< 4 GB)' : (d.isUsb ? 'PENDRIVE USB' : 'DISCO DURO'));
+      : (!meetsRec ? 'AJUSTADO (< 4 GB)' : kindText);
     const currentNote = d.isCurrent ? ' · Unidad actual' : '';
     const clickAttr = meetsMin
       ? `onclick="selectExportDrive(this, decodeURIComponent('${encPath}'))"`
