@@ -33,7 +33,7 @@ const state = {
   searchQuery: '',
   searchSeq: 0,
   searchTimer: null,
-  viewMode: localStorage.getItem('qinstall_view') === 'table' ? 'table' : 'cards',
+  viewMode: 'table',
   galleryCategory: '',
   themeMode: localStorage.getItem('qinstall_theme') || 'dark',
   contextKey: null
@@ -759,11 +759,7 @@ function renderActiveView() {
   }
   const visible = getCategoryFilteredApps(combined);
 
-  if (state.viewMode === 'table') {
-    renderTableView(visible);
-  } else {
-    renderCardsView(getCategoryFilteredApps(filtered));
-  }
+  renderTableView(visible);
   refreshIcons();
   updateCounter();
 }
@@ -771,9 +767,7 @@ function renderActiveView() {
 function selectGalleryCategory(cat) {
   state.galleryCategory = cat;
   renderActiveView();
-  const scrollTarget = state.viewMode === 'table'
-    ? document.getElementById('appTableContainer')
-    : document.getElementById('appGrid');
+  const scrollTarget = document.getElementById('appTableContainer');
   if (scrollTarget) scrollTarget.scrollTop = 0;
 }
 
@@ -1055,13 +1049,10 @@ function updateInstallButtonLabel() {
 }
 
 function switchView(mode, persist = true) {
-  const safeMode = mode === 'table' ? 'table' : 'cards';
-  state.viewMode = safeMode;
-  localStorage.setItem('qinstall_view', safeMode);
-  document.getElementById('appGrid').style.display = safeMode === 'cards' ? 'grid' : 'none';
-  document.getElementById('appTableContainer').style.display = safeMode === 'table' ? 'flex' : 'none';
-  document.getElementById('viewBtnCards').classList.toggle('active', safeMode === 'cards');
-  document.getElementById('viewBtnTable').classList.toggle('active', safeMode === 'table');
+  state.viewMode = 'table';
+  localStorage.setItem('qinstall_view', 'table');
+  const tbl = document.getElementById('appTableContainer');
+  if (tbl) tbl.style.display = 'flex';
   if (state.apps.length > 0) {
     renderActiveView();
     if (persist) persistPortableProfiles();

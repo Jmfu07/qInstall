@@ -251,15 +251,6 @@
         </button>
       </div>
 
-      <div class="view-switcher" title="Cambiar vista">
-        <button class="btn-view active" id="viewBtnCards" onclick="switchView('cards')" title="Galería" aria-label="Galería">
-          <i data-lucide="images" style="width: 18px; height: 18px;"></i>
-        </button>
-        <button class="btn-view" id="viewBtnTable" onclick="switchView('table')" title="Tabla" aria-label="Tabla">
-          <i data-lucide="table-2" style="width: 18px; height: 18px;"></i>
-        </button>
-      </div>
-
       <div class="toolbar-tools">
         <button class="btn-tool" id="btnUpgradeAll" onclick="confirmUpgradeAll()" title="Actualizar aplicaciones con nueva versión disponible vía Winget (conserva tus datos y configuraciones)">
           <i data-lucide="arrow-up-circle" style="width: 14px; height: 14px;"></i>
@@ -300,11 +291,8 @@
       </div>
     </div>
 
-    <!-- VISTA GALERÍA -->
-    <main class="app-content" id="appGrid"></main>
-
-    <!-- VISTA TABLA DENSA -->
-    <div class="app-table-container" id="appTableContainer">
+    <!-- VISTA TABLA PRINCIPAL -->
+    <main class="app-table-container" id="appTableContainer" style="display: flex;">
       <div class="dense-table-wrapper">
         <table class="dense-table">
           <thead>
@@ -323,7 +311,7 @@
           <tbody id="denseTableBody"></tbody>
         </table>
       </div>
-    </div>
+    </main>
 
     <!-- FOOTER + NYAN CAT PROGRESS BAR -->
     <footer class="footer">
