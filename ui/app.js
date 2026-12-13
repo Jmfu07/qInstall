@@ -194,9 +194,21 @@ let customProfiles = JSON.parse(localStorage.getItem('qinstall_custom_profiles')
 if (!customProfiles || typeof customProfiles !== 'object' || Array.isArray(customProfiles)) {
   customProfiles = {};
 }
-if (!Array.isArray(currentEssentialApps) || currentEssentialApps.length === 0) {
-  currentEssentialApps = [...(ESSENTIAL_PRESETS[currentPresetName] || ESSENTIAL_PRESETS.standard)];
+
+function normalizeActiveProfile() {
+  if (ESSENTIAL_PRESETS[currentPresetName]) {
+    currentEssentialApps = [...ESSENTIAL_PRESETS[currentPresetName]];
+  } else if (customProfiles && Array.isArray(customProfiles[currentPresetName]) && customProfiles[currentPresetName].length > 0) {
+    currentEssentialApps = [...customProfiles[currentPresetName]];
+  } else {
+    currentPresetName = 'standard';
+    currentEssentialApps = [...ESSENTIAL_PRESETS.standard];
+  }
+  localStorage.setItem('qinstall_active_preset', currentPresetName);
+  localStorage.setItem('qinstall_essentials_list', JSON.stringify(currentEssentialApps));
 }
+
+normalizeActiveProfile();
 
 function postToHost(payload) {
   if (window.chrome && window.chrome.webview) {
@@ -1813,12 +1825,11 @@ function applyPortableProfiles(p) {
   }
   if (p.activePreset) {
     currentPresetName = p.activePreset;
-    localStorage.setItem('qinstall_active_preset', currentPresetName);
   }
   if (Array.isArray(p.customApps) && p.customApps.length > 0) {
     currentEssentialApps = [...p.customApps];
-    localStorage.setItem('qinstall_essentials_list', JSON.stringify(currentEssentialApps));
   }
+  normalizeActiveProfile();
   updatePresetBadge();
   if (typeof p.silent === 'boolean') document.getElementById('chkSilent').checked = p.silent;
   if (typeof p.upgrade === 'boolean') document.getElementById('chkUpgrade').checked = p.upgrade;
