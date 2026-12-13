@@ -257,6 +257,8 @@ namespace Qinstall
                 Make("firefox", "Mozilla Firefox", "Navegadores", "Navegador libre y enfocado en privacidad", "winget", "Mozilla.Firefox", false),
                 Make("brave", "Brave Browser", "Navegadores", "Navegador con bloqueador integrado", "winget", "Brave.Brave", false),
                 Make("operagx", "Opera GX", "Navegadores", "Navegador disenado para gaming", "winget", "Opera.OperaGX", false),
+                Make("vivaldi", "Vivaldi", "Navegadores", "Navegador altamente personalizable con pestañas verticales, notas y privacidad", "winget", "Vivaldi.Vivaldi", false),
+                Make("librewolf", "LibreWolf", "Navegadores", "Navegador basado en Firefox enfocado en privacidad extrema y sin telemetría", "winget", "LibreWolf.LibreWolf", false),
 
                 // Utilidades
                 Make("7zip", "7-Zip", "Utilidades", "Compresor de archivos ligero y libre", "winget", "7zip.7zip", true),
@@ -267,8 +269,6 @@ namespace Qinstall
                 Make("powertoys", "Microsoft PowerToys", "Utilidades", "Suite oficial de utilidades para Windows", "winget", "Microsoft.PowerToys", false),
                 Make("rufus", "Rufus", "Utilidades", "Crea memorias USB booteables", "winget", "Rufus.Rufus", false),
                 Make("crystaldisk", "CrystalDiskInfo", "Utilidades", "Diagnostico de salud de discos SSD/HDD", "winget", "CrystalDewWorld.CrystalDiskInfo", false),
-                Make("cpuz", "CPU-Z", "Utilidades", "Informacion detallada del hardware", "winget", "CPUID.CPU-Z", false),
-                Make("nzxt_cam", "NZXT CAM", "Utilidades", "Monitoreo de PC, temperaturas, ventiladores y control RGB NZXT", "winget", "NZXT.CAM", false),
                 Make("treesize", "TreeSize Free", "Utilidades", "Analiza el espacio ocupado en disco", "winget", "JAMSoftware.TreeSize.Free", false),
                 Make("wiztree", "WizTree", "Utilidades", "Analizador ultra rapido de espacio en disco", "winget", "AntibodySoftware.WizTree", false),
                 Make("msstore_install", "Microsoft Store (Instalar/Reparar)", "Utilidades", "Instala o restaura la tienda oficial Microsoft Store (wsreset -i)", "powershell", "Write-Host '=== Instalando / Reparando Microsoft Store ===' -ForegroundColor Cyan; Start-Process wsreset.exe -ArgumentList '-i' -WindowStyle Hidden; Get-AppxPackage -AllUsers Microsoft.WindowsStore | ForEach-Object { Add-AppxPackage -DisableDevelopmentMode -Register ($_.InstallLocation + '/AppXManifest.xml') -ErrorAction SilentlyContinue }; Write-Host 'Solicitud enviada a Windows. Microsoft Store se instala en segundo plano y aparecera en unos minutos; no necesitas esperar aqui.' -ForegroundColor Green; Start-Sleep -Seconds 6", false),
@@ -297,6 +297,8 @@ namespace Qinstall
                 Make("backup_bcd", "Ver/Respaldar Arranque (BCD)", "Arranque y Reparacion", "Lista entradas BCD y guarda respaldo automatico en Escritorio", "powershell", "Write-Host '=== Entradas de arranque actuales (BCDEdit) ===' -ForegroundColor Cyan; bcdedit /enum all; $bak = Join-Path $env:USERPROFILE ('Desktop\\BCD_Backup_' + (Get-Date -Format 'yyyyMMdd_HHmmss')); bcdedit /export $bak; Write-Host ('Respaldo BCD guardado en: ' + $bak) -ForegroundColor Green; Read-Host 'Presiona Enter para cerrar'", false),
 
                 // Soporte y Drivers
+                Make("cpuz", "CPU-Z", "Soporte y Drivers", "Informacion detallada del hardware", "winget", "CPUID.CPU-Z", false),
+                Make("nzxt_cam", "NZXT CAM", "Soporte y Drivers", "Monitoreo de PC, temperaturas, ventiladores y control RGB NZXT", "winget", "NZXT.CAM", false),
                 Make("restore_point", "Crear Punto de Restauracion", "Soporte y Drivers", "Crea un punto de restauracion en Windows antes de optimizar o instalar drivers", "powershell", "Write-Host '=== Creando Punto de Restauracion (Qinstall) ===' -ForegroundColor Cyan; Enable-ComputerRestore -Drive ($env:SystemDrive + '\\') -ErrorAction SilentlyContinue; Checkpoint-Computer -Description ('Qinstall_' + (Get-Date -Format 'yyyyMMdd_HHmm')) -RestorePointType 'MODIFY_SETTINGS'; Write-Host 'Punto de restauracion creado correctamente.' -ForegroundColor Green; Read-Host 'Presiona Enter para cerrar'", false),
                 Make("hwinfo", "HWiNFO64", "Soporte y Drivers", "Diagnostico avanzado de hardware, temperaturas y sensores en tiempo real", "winget", "REALiX.HWiNFO", false),
                 Make("gpuz", "GPU-Z", "Soporte y Drivers", "Informacion detallada y sensores de la tarjeta grafica (NVIDIA/AMD/Intel)", "winget", "TechPowerUp.GPU-Z", false),
@@ -310,12 +312,21 @@ namespace Qinstall
                 Make("sdio", "Snappy Driver Installer Origin (SDIO)", "Soporte y Drivers", "Instalador universal portable de drivers para cualquier PC (Red, Audio, Chipset, GPUs antiguas y modernas)", "winget", "GlennDelahoy.SnappyDriverInstallerOrigin", false),
                 Make("msi_afterburner", "MSI Afterburner", "Soporte y Drivers", "Control de ventiladores, monitor OSD en juegos y ajuste de GPU", "winget", "Guru3D.Afterburner", false),
                 Make("intel_dsa", "Intel Driver & Support Assistant", "Soporte y Drivers", "Detecta y actualiza automaticamente drivers oficiales de Intel", "winget", "Intel.IntelDriverAndSupportAssistant", false),
-                Make("malwarebytes", "Malwarebytes", "Soporte y Drivers", "Escaner antimalware y limpieza profunda de amenazas en Windows", "winget", "Malwarebytes.Malwarebytes", false),
                 Make("anydesk", "AnyDesk", "Soporte y Drivers", "Escritorio remoto ligero y rapido para soporte tecnico", "winget", "AnyDesk.AnyDesk", false),
                 Make("teamviewer", "TeamViewer", "Soporte y Drivers", "Asistencia y control remoto multiplataforma", "winget", "TeamViewer.TeamViewer", false),
                 Make("parsec", "Parsec", "Soporte y Drivers", "Acceso remoto de baja latencia y alta fluidez", "winget", "Parsec.Parsec", false),
-                Make("bitwarden", "Bitwarden", "Soporte y Drivers", "Gestor de contraseñas seguro y de codigo abierto", "winget", "Bitwarden.Bitwarden", false),
-                Make("keepassxc", "KeePassXC", "Soporte y Drivers", "Gestor de contraseñas 100% offline y cifrado local", "winget", "KeePassXCTeam.KeePassXC", false),
+
+                // Seguridad y VPN
+                Make("malwarebytes", "Malwarebytes", "Seguridad y VPN", "Escaner antimalware y limpieza profunda de amenazas en Windows", "winget", "Malwarebytes.Malwarebytes", false),
+                Make("bitwarden", "Bitwarden", "Seguridad y VPN", "Gestor de contraseñas seguro y de codigo abierto", "winget", "Bitwarden.Bitwarden", false),
+                Make("keepassxc", "KeePassXC", "Seguridad y VPN", "Gestor de contraseñas 100% offline y cifrado local", "winget", "KeePassXCTeam.KeePassXC", false),
+                Make("protonvpn", "Proton VPN", "Seguridad y VPN", "VPN centrada en privacidad (Suiza), codigo abierto, auditada y con plan gratuito sin limite de datos", "winget", "Proton.ProtonVPN", false),
+                Make("mullvad", "Mullvad VPN", "Seguridad y VPN", "VPN anonima sin correo (cuenta numerica), auditada y basada en WireGuard", "winget", "MullvadVPN.MullvadVPN", false),
+                Make("cloudflare_warp", "Cloudflare WARP (1.1.1.1)", "Seguridad y VPN", "Tunel rapido de Cloudflare con DNS privado, gratuito", "winget", "Cloudflare.Warp", false),
+                Make("wireguard", "WireGuard", "Seguridad y VPN", "Cliente oficial del protocolo VPN moderno, ligero y rapido", "winget", "WireGuard.WireGuard", false),
+                Make("tailscale", "Tailscale", "Seguridad y VPN", "Red privada malla (VPN zero-config) para conectar tus equipos de forma segura", "winget", "Tailscale.Tailscale", false),
+                Make("nordvpn", "NordVPN", "Seguridad y VPN", "VPN comercial con red global, Meshnet y proteccion contra amenazas", "winget", "NordSecurity.NordVPN", false),
+                Make("windscribe", "Windscribe", "Seguridad y VPN", "VPN con plan gratuito (10 GB/mes), bloqueador de anuncios y firewall", "winget", "Windscribe.Windscribe", false),
 
                 // Multimedia
                 Make("vlc", "VLC Media Player", "Multimedia", "Reproductor universal de video y audio", "winget", "VideoLAN.VLC", true),
@@ -334,14 +345,18 @@ namespace Qinstall
                 Make("blender", "Blender", "Multimedia", "Suite profesional 3D, animacion, VFX y edicion de video open-source", "winget", "BlenderFoundation.Blender", false),
                 Make("darktable", "Darktable", "Multimedia", "Revelado fotografico RAW gratuito (alternativa libre a Adobe Lightroom)", "winget", "darktable.darktable", false),
                 Make("scribus", "Scribus", "Multimedia", "Maquetacion editorial gratuita (alternativa libre a Adobe InDesign)", "winget", "Scribus.Scribus", false),
+                Make("audacity", "Audacity", "Multimedia", "Editor y grabador de audio multipista gratuito y de código abierto", "winget", "Audacity.Audacity", false),
 
                 // Comunicacion
                 Make("discord", "Discord", "Comunicacion", "Chat de voz, video y comunidades", "winget", "Discord.Discord", false),
                 Make("whatsapp", "WhatsApp", "Comunicacion", "Aplicacion oficial de WhatsApp (Microsoft Store)", "winget", "9NKSQGP7F2NH", false),
                 Make("telegram", "Telegram Desktop", "Comunicacion", "Mensajeria rapida en la nube", "winget", "Telegram.TelegramDesktop", false),
                 Make("zoom", "Zoom Workplace", "Comunicacion", "Videollamadas y reuniones online", "winget", "Zoom.Zoom", false),
+                Make("slack", "Slack", "Comunicacion", "Mensajería y colaboración en equipo por canales", "winget", "SlackTechnologies.Slack", false),
+                Make("signal", "Signal", "Comunicacion", "Mensajería privada con cifrado de extremo a extremo", "winget", "OpenWhisperSystems.Signal", false),
+                Make("thunderbird", "Mozilla Thunderbird", "Comunicacion", "Cliente de correo electrónico y calendario libre y multiplataforma", "winget", "Mozilla.Thunderbird", false),
 
-                // Oficina y Documentos
+                // Oficina
                 Make("office2024", "Microsoft Office 2024", "Oficina", "Office 2024 ProPlus (64-bit ES) integrado en Qinstall", "local", "office\\setup.exe", false, "/configure office2024.xml"),
                 Make("office2021", "Microsoft Office 2021", "Oficina", "Office 2021 ProPlus (64-bit ES) integrado en Qinstall", "local", "office\\setup.exe", false, "/configure office2021.xml"),
                 Make("office2019", "Microsoft Office 2019", "Oficina", "Office 2019 ProPlus (64-bit ES) integrado en Qinstall", "local", "office\\setup.exe", false, "/configure office2019.xml"),
@@ -423,6 +438,12 @@ namespace Qinstall
                 // Juegos
                 Make("steam", "Steam", "Juegos", "Plataforma principal de videojuegos PC", "winget", "Valve.Steam", false),
                 Make("epic", "Epic Games Launcher", "Juegos", "Tienda y lanzador de Epic Games", "winget", "EpicGames.EpicGamesLauncher", false),
+                Make("gog_galaxy", "GOG Galaxy", "Juegos", "Tienda y lanzador unificado de juegos DRM-free y bibliotecas externas", "winget", "GOG.Galaxy", false),
+                Make("ea_app", "EA App", "Juegos", "Lanzador oficial de juegos de Electronic Arts para PC", "winget", "ElectronicArts.EADesktop", false),
+                Make("ubisoft_connect", "Ubisoft Connect", "Juegos", "Lanzador oficial de juegos de Ubisoft para PC", "winget", "Ubisoft.Connect", false),
+                Make("battlenet", "Battle.net", "Juegos", "Lanzador oficial de Blizzard Entertainment", "winget", "Blizzard.BattleNet", false),
+                Make("playnite", "Playnite", "Juegos", "Gestor de biblioteca open source que unifica Steam, Epic, GOG, EA y emuladores", "winget", "Playnite.Playnite", false),
+                Make("minecraft_launcher", "Minecraft Launcher", "Juegos", "Lanzador oficial de Minecraft (Java & Bedrock Edition)", "winget", "Mojang.MinecraftLauncher", false),
 
                 // Runtimes
                 Make("vcredist_aio", "Visual C++ AIO (2005-2022)", "Runtimes", "Paquete todo-en-uno con todos los Visual C++ x64 y x86", "winget", "abbodi1406.vcredist", true),
@@ -456,16 +477,7 @@ namespace Qinstall
                 Make("java17", "Java 17 LTS (Temurin JDK)", "Java", "Eclipse Temurin JDK 17 LTS para desarrollo", "winget", "EclipseAdoptium.Temurin.17.JDK", false),
                 Make("java21_jre", "Java 21 LTS (Temurin JRE)", "Java", "Eclipse Temurin JRE 21 LTS", "winget", "EclipseAdoptium.Temurin.21.JRE", false),
                 Make("java21", "Java 21 LTS (Temurin JDK)", "Java", "Eclipse Temurin JDK 21 LTS para desarrollo", "winget", "EclipseAdoptium.Temurin.21.JDK", false),
-                Make("java25", "Java 25 LTS (Oracle JDK)", "Java", "Oracle Java SE Development Kit 25 LTS", "winget", "Oracle.JDK.25", false),
-
-                // VPN y Privacidad
-                Make("protonvpn", "Proton VPN", "VPN y Privacidad", "VPN centrada en privacidad (Suiza), codigo abierto, auditada y con plan gratuito sin limite de datos", "winget", "Proton.ProtonVPN", false),
-                Make("mullvad", "Mullvad VPN", "VPN y Privacidad", "VPN anonima sin correo (cuenta numerica), auditada y basada en WireGuard", "winget", "MullvadVPN.MullvadVPN", false),
-                Make("cloudflare_warp", "Cloudflare WARP (1.1.1.1)", "VPN y Privacidad", "Tunel rapido de Cloudflare con DNS privado, gratuito", "winget", "Cloudflare.Warp", false),
-                Make("wireguard", "WireGuard", "VPN y Privacidad", "Cliente oficial del protocolo VPN moderno, ligero y rapido", "winget", "WireGuard.WireGuard", false),
-                Make("tailscale", "Tailscale", "VPN y Privacidad", "Red privada malla (VPN zero-config) para conectar tus equipos de forma segura", "winget", "Tailscale.Tailscale", false),
-                Make("nordvpn", "NordVPN", "VPN y Privacidad", "VPN comercial con red global, Meshnet y proteccion contra amenazas", "winget", "NordSecurity.NordVPN", false),
-                Make("windscribe", "Windscribe", "VPN y Privacidad", "VPN con plan gratuito (10 GB/mes), bloqueador de anuncios y firewall", "winget", "Windscribe.Windscribe", false)
+                Make("java25", "Java 25 LTS (Oracle JDK)", "Java", "Oracle Java SE Development Kit 25 LTS", "winget", "Oracle.JDK.25", false)
             };
             return cat;
         }

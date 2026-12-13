@@ -320,53 +320,102 @@ namespace Qinstall
         {
             return Task.Run(delegate
             {
+                // Probar varios endpoints TCP en paralelo (evita bloqueos en Ethernet/ISPs que filtran un puerto o IP concreta)
+                string[] hosts = new[] { "1.1.1.1", "8.8.8.8", "www.msftconnecttest.com", "github.com" };
+                int[] ports = new[] { 443, 443, 80, 443 };
+
+                Task<bool>[] probes = new Task<bool>[hosts.Length];
+                for (int i = 0; i < hosts.Length; i++)
+                {
+                    string h = hosts[i];
+                    int p = ports[i];
+                    probes[i] = Task.Run(delegate { return ProbeTcpEndpoint(h, p, 2200); });
+                }
+
                 try
                 {
-                    if (!NetworkInterface.GetIsNetworkAvailable())
+                    List<Task<bool>> pending = new List<Task<bool>>(probes);
+                    while (pending.Count > 0)
                     {
-                        return false;
+                        int idx = Task.WaitAny(pending.ToArray(), 2500);
+                        if (idx < 0) break;
+                        Task<bool> done = pending[idx];
+                        pending.RemoveAt(idx);
+                        if (done.Status == TaskStatus.RanToCompletion && done.Result)
+                        {
+                            return true;
+                        }
                     }
                 }
                 catch
                 {
                 }
 
-                string[] hosts = new[] { "1.1.1.1", "8.8.8.8", "www.msftconnecttest.com" };
-                int[] ports = new[] { 443, 53, 80 };
+                // Respaldo HTTP (respeta proxy del sistema Windows y funciona en redes Ethernet corporativas o con firewall estricto)
+                if (ProbeHttpEndpoint("http://www.msftconnecttest.com/connecttest.txt", 2500)) return true;
+                if (ProbeHttpEndpoint("https://www.google.com/generate_204", 2500)) return true;
 
-                for (int i = 0; i < hosts.Length; i++)
-                {
-                    try
-                    {
-                        using (TcpClient client = new TcpClient())
-                        {
-                            IAsyncResult ar = client.BeginConnect(hosts[i], ports[i], null, null);
-                            try
-                            {
-                                if (ar.AsyncWaitHandle.WaitOne(1200, false) && client.Connected)
-                                {
-                                    client.EndConnect(ar);
-                                    return true;
-                                }
-                            }
-                            finally
-                            {
-                                try { ar.AsyncWaitHandle.Close(); } catch { }
-                            }
-                        }
-                    }
-                    catch
-                    {
-                    }
-                }
                 return false;
             });
         }
 
+        private static bool ProbeTcpEndpoint(string host, int port, int timeoutMs)
+        {
+            try
+            {
+                using (TcpClient client = new TcpClient())
+                {
+                    IAsyncResult ar = client.BeginConnect(host, port, null, null);
+                    try
+                    {
+                        if (ar.AsyncWaitHandle.WaitOne(timeoutMs, false) && client.Connected)
+                        {
+                            client.EndConnect(ar);
+                            return true;
+                        }
+                    }
+                    finally
+                    {
+                        try { ar.AsyncWaitHandle.Close(); } catch { }
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return false;
+        }
+
+        private static bool ProbeHttpEndpoint(string url, int timeoutMs)
+        {
+            try
+            {
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
+                req.Method = "HEAD";
+                req.Timeout = timeoutMs;
+                req.ReadWriteTimeout = timeoutMs;
+                req.AllowAutoRedirect = false;
+                req.KeepAlive = false;
+                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                {
+                    int code = (int)resp.StatusCode;
+                    return code >= 200 && code < 400;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public static string GetActiveNetworkSummary()
         {
-            bool hasWifi = false;
-            bool hasEthernet = false;
+            bool hasWifiWithGw = false;
+            bool hasEthWithGw = false;
+            bool hasWifiAny = false;
+            bool hasEthAny = false;
+            bool hasOtherWithGw = false;
+
             try
             {
                 NetworkInterface[] nics = NetworkInterface.GetAllNetworkInterfaces();
@@ -376,29 +425,108 @@ namespace Qinstall
                     if (nic.OperationalStatus != OperationalStatus.Up) continue;
                     if (nic.NetworkInterfaceType == NetworkInterfaceType.Loopback ||
                         nic.NetworkInterfaceType == NetworkInterfaceType.Tunnel) continue;
-                    string desc = (nic.Description ?? string.Empty).ToLowerInvariant();
-                    if (desc.Contains("virtual") || desc.Contains("vpn") || desc.Contains("hyper-v") || desc.Contains("vmware") || desc.Contains("virtualbox")) continue;
 
-                    if (nic.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
+                    string desc = (nic.Description ?? string.Empty).ToLowerInvariant();
+                    string name = (nic.Name ?? string.Empty).ToLowerInvariant();
+                    string combined = desc + " " + name;
+                    if (combined.Contains("virtual") || combined.Contains("vmware") || combined.Contains("virtualbox") ||
+                        combined.Contains("hyper-v") || combined.Contains("vethernet") || combined.Contains("loopback") ||
+                        combined.Contains("tap-windows") || combined.Contains("wintun") || combined.Contains("wireguard") ||
+                        combined.Contains("tailscale") || combined.Contains("zerotier") || combined.Contains("radmin") ||
+                        combined.Contains("hamachi") || combined.Contains("npcap") || combined.Contains("bluetooth"))
                     {
-                        hasWifi = true;
+                        continue;
                     }
-                    else if (nic.NetworkInterfaceType == NetworkInterfaceType.Ethernet ||
-                             nic.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet)
+
+                    bool hasValidIp = false;
+                    bool hasGateway = false;
+                    try
                     {
-                        hasEthernet = true;
+                        IPInterfaceProperties ipProps = nic.GetIPProperties();
+                        if (ipProps != null)
+                        {
+                            if (ipProps.GatewayAddresses != null)
+                            {
+                                for (int g = 0; g < ipProps.GatewayAddresses.Count; g++)
+                                {
+                                    IPAddress gw = ipProps.GatewayAddresses[g].Address;
+                                    if (gw != null && !IPAddress.IsLoopback(gw) && !gw.Equals(IPAddress.Any) && !gw.Equals(IPAddress.IPv6Any))
+                                    {
+                                        hasGateway = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (ipProps.UnicastAddresses != null)
+                            {
+                                for (int u = 0; u < ipProps.UnicastAddresses.Count; u++)
+                                {
+                                    IPAddress addr = ipProps.UnicastAddresses[u].Address;
+                                    if (addr == null || IPAddress.IsLoopback(addr)) continue;
+                                    if (addr.AddressFamily == AddressFamily.InterNetwork)
+                                    {
+                                        byte[] b = addr.GetAddressBytes();
+                                        // Ignorar APIPA 169.254.x.x (sin DHCP / sin red real)
+                                        if (!(b.Length == 4 && b[0] == 169 && b[1] == 254))
+                                        {
+                                            hasValidIp = true;
+                                            break;
+                                        }
+                                    }
+                                    else if (addr.AddressFamily == AddressFamily.InterNetworkV6 && !addr.IsIPv6LinkLocal)
+                                    {
+                                        hasValidIp = true;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+
+                    if (!hasValidIp && !hasGateway) continue;
+
+                    bool isWifi = nic.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 ||
+                                  combined.Contains("wi-fi") || combined.Contains("wifi") || combined.Contains("wireless") || combined.Contains("wlan");
+                    bool isEthernet = !isWifi && (
+                                  nic.NetworkInterfaceType == NetworkInterfaceType.Ethernet ||
+                                  nic.NetworkInterfaceType == NetworkInterfaceType.GigabitEthernet ||
+                                  nic.NetworkInterfaceType == NetworkInterfaceType.FastEthernetT ||
+                                  nic.NetworkInterfaceType == NetworkInterfaceType.FastEthernetFx ||
+                                  nic.NetworkInterfaceType == NetworkInterfaceType.Ethernet3Megabit ||
+                                  combined.Contains("ethernet") || combined.Contains("gbe") || combined.Contains("lan") ||
+                                  combined.Contains("realtek pcie") || combined.Contains("intel(r) i2") ||
+                                  combined.Contains("killer e") || combined.Contains("marvell") || combined.Contains("asix"));
+
+                    if (isEthernet)
+                    {
+                        hasEthAny = true;
+                        if (hasGateway) hasEthWithGw = true;
+                    }
+                    else if (isWifi)
+                    {
+                        hasWifiAny = true;
+                        if (hasGateway) hasWifiWithGw = true;
+                    }
+                    else if (hasGateway)
+                    {
+                        hasOtherWithGw = true;
                     }
                 }
             }
             catch { }
 
-            if (hasWifi)
+            bool useEth = hasEthWithGw || (!hasWifiWithGw && hasEthAny);
+            bool useWifi = hasWifiWithGw || (!hasEthWithGw && hasWifiAny);
+
+            if (useEth && useWifi) return "Ethernet + Wi-Fi";
+            if (useEth) return "Ethernet";
+            if (useWifi)
             {
                 string ssid = ReadActiveWifiSsid();
-                if (!string.IsNullOrEmpty(ssid)) return "Wi-Fi: " + ssid;
-                return hasEthernet ? "Ethernet + Wi-Fi" : "Wi-Fi";
+                return !string.IsNullOrEmpty(ssid) ? ("Wi-Fi: " + ssid) : "Wi-Fi";
             }
-            if (hasEthernet) return "Ethernet";
+            if (hasOtherWithGw) return "Red conectada";
             return string.Empty;
         }
 

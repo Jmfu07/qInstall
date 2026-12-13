@@ -114,7 +114,8 @@
         <!-- Estado compacto de Red -->
         <div class="env-badge icon-pill" id="netBadge" title="Estado de conexión a Internet">
           <span class="dot"></span>
-          <i data-lucide="wifi" id="netBadgeIcon" style="width: 14px; height: 14px;"></i>
+          <span class="env-icon-wrap" id="netBadgeIconWrap"><i data-lucide="wifi" style="width: 14px; height: 14px;"></i></span>
+          <span class="net-badge-label" id="netBadgeLabel"></span>
         </div>
 
         <!-- Estado compacto de Winget -->
@@ -172,6 +173,7 @@
         <button class="btn-header" onclick="openPortableExportModal()" title="Almacenamiento, instaladores descargados y copia portable">
           <i data-lucide="hard-drive" style="width: 15px; height: 15px; color: var(--cyan-accent);"></i>
           <span>Almacenamiento</span>
+          <span class="tool-badge warn" id="storageOutdatedBadge" style="display: none;">0</span>
         </button>
 
         <button class="btn-header icon-only-btn" onclick="toggleSettingsModal()" title="Ajustes de qInstall" aria-label="Ajustes">
@@ -263,6 +265,30 @@
 
     <!-- BARRA PERSISTENTE DE CATEGORÍAS (SIEMPRE VISIBLE EN TODAS LAS VISTAS) -->
     <nav class="gallery-cat-bar persistent-cat-bar" id="galleryCatBar" aria-label="Categorías"></nav>
+
+    <!-- BANNER DE ACTUALIZACIONES PENDIENTES EN PENDRIVE (USB) -->
+    <div class="usb-updates-banner" id="usbUpdatesBanner" style="display: none;" role="region" aria-label="Actualizaciones del pendrive">
+      <div class="usb-banner-left">
+        <span class="usb-banner-icon"><i data-lucide="usb" style="width: 16px; height: 16px;"></i></span>
+        <div class="usb-banner-copy">
+          <div class="usb-banner-title" id="usbBannerTitle">Hay ejecutables en tu pendrive con nueva versión</div>
+          <div class="usb-banner-sub" id="usbBannerSub"></div>
+        </div>
+      </div>
+      <div class="usb-banner-actions">
+        <button type="button" class="btn-tool usb-banner-btn-sec" onclick="openOutdatedUsbModal()">
+          <i data-lucide="list" style="width: 13px; height: 13px;"></i>
+          <span>Ver lista</span>
+        </button>
+        <button type="button" class="btn-offline-dl usb-banner-btn-pri" onclick="updateAllOutdatedUsb()">
+          <i data-lucide="refresh-cw" style="width: 13px; height: 13px;"></i>
+          <span id="usbBannerActionLabel">Actualizar todos en USB</span>
+        </button>
+        <button type="button" class="usb-banner-close" onclick="dismissUsbUpdatesBanner()" title="Ocultar aviso temporalmente" aria-label="Ocultar aviso">
+          <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+        </button>
+      </div>
+    </div>
 
     <!-- VISTA GALERÍA -->
     <main class="app-content" id="appGrid"></main>

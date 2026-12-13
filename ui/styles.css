@@ -1309,3 +1309,129 @@ body {
   0%, 100% { border-color: rgba(236, 72, 153, 0.35); }
   50% { border-color: rgba(236, 72, 153, 0.9); box-shadow: 0 0 10px rgba(236, 72, 153, 0.35); }
 }
+
+/* ==========================================================================
+   RED HEADER LABEL + BANNER DE ACTUALIZACIONES DEL PENDRIVE (USB)
+   ========================================================================== */
+.env-icon-wrap {
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.net-badge-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--text-primary); margin-left: 2px; white-space: nowrap;
+}
+.net-badge-label:empty { display: none; }
+@media (max-width: 960px) {
+  .net-badge-label { display: none; }
+}
+
+.tool-badge.warn {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+[data-theme="light"] .tool-badge.warn {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+.usb-updates-banner {
+  margin: 8px 22px 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(139, 92, 246, 0.12) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  flex-wrap: wrap;
+  animation: menuSlideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-theme="light"] .usb-updates-banner {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(124, 58, 237, 0.10) 100%);
+  border-color: rgba(217, 119, 6, 0.4);
+}
+.usb-banner-left {
+  display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1;
+}
+.usb-banner-icon {
+  width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(245, 158, 11, 0.2); color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+[data-theme="light"] .usb-banner-icon {
+  background: rgba(217, 119, 6, 0.15); color: #b45309;
+}
+.usb-banner-copy {
+  display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.usb-banner-title {
+  font-size: 12.5px; font-weight: 700; color: var(--text-primary);
+}
+.usb-banner-sub {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+.usb-banner-chip {
+  font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+}
+.usb-banner-chip b {
+  color: var(--text-primary); font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif; font-weight: 600;
+}
+.usb-banner-chip.more {
+  color: var(--primary); font-weight: 600;
+}
+.usb-banner-actions {
+  display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+}
+.usb-banner-btn-sec, .usb-banner-btn-pri {
+  height: 32px !important; padding: 0 12px !important; font-size: 12px !important;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.usb-banner-close {
+  width: 28px; height: 28px; border-radius: 7px; border: 1px solid transparent;
+  background: transparent; color: var(--text-muted); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.usb-banner-close:hover {
+  background: var(--bg-surface-3); color: var(--text-primary);
+}
+
+.outdated-list {
+  display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto;
+}
+.outdated-item-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 10px; border-radius: 8px;
+  background: var(--bg-surface-2); border: 1px solid var(--border-subtle);
+}
+.outdated-item-name {
+  font-size: 12.5px; font-weight: 600; color: var(--text-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.outdated-ver-flow {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  font-family: 'JetBrains Mono', 'Cascadia Code', monospace; font-size: 11px;
+}
+.ver-pill {
+  padding: 2px 7px; border-radius: 999px; font-weight: 600;
+}
+.ver-pill.old {
+  background: rgba(245, 158, 11, 0.16); color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.32);
+}
+[data-theme="light"] .ver-pill.old {
+  background: rgba(217, 119, 6, 0.12); color: #b45309;
+}
+.ver-pill.new {
+  background: rgba(16, 185, 129, 0.18); color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+[data-theme="light"] .ver-pill.new {
+  background: rgba(5, 150, 105, 0.12); color: #047857;
+}
+.ver-arrow { color: var(--text-muted); font-weight: 700; }
+

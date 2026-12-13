@@ -42,6 +42,26 @@
       "Essential": false
     },
     {
+      "Id": "vivaldi",
+      "Name": "Vivaldi",
+      "Category": "Navegadores",
+      "Description": "Navegador altamente personalizable con pestañas verticales, notas y privacidad",
+      "Source": "winget",
+      "Target": "Vivaldi.Vivaldi",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "librewolf",
+      "Name": "LibreWolf",
+      "Category": "Navegadores",
+      "Description": "Navegador basado en Firefox enfocado en privacidad extrema y sin telemetría",
+      "Source": "winget",
+      "Target": "LibreWolf.LibreWolf",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
       "Id": "7zip",
       "Name": "7-Zip",
       "Category": "Utilidades",
@@ -118,26 +138,6 @@
       "Description": "Diagnostico de salud de discos SSD/HDD",
       "Source": "winget",
       "Target": "CrystalDewWorld.CrystalDiskInfo",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "cpuz",
-      "Name": "CPU-Z",
-      "Category": "Utilidades",
-      "Description": "Informacion detallada del hardware",
-      "Source": "winget",
-      "Target": "CPUID.CPU-Z",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "nzxt_cam",
-      "Name": "NZXT CAM",
-      "Category": "Utilidades",
-      "Description": "Monitoreo de PC, temperaturas, ventiladores y control RGB NZXT",
-      "Source": "winget",
-      "Target": "NZXT.CAM",
       "SilentArgs": "",
       "Essential": false
     },
@@ -362,6 +362,26 @@
       "Essential": false
     },
     {
+      "Id": "cpuz",
+      "Name": "CPU-Z",
+      "Category": "Soporte y Drivers",
+      "Description": "Informacion detallada del hardware",
+      "Source": "winget",
+      "Target": "CPUID.CPU-Z",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "nzxt_cam",
+      "Name": "NZXT CAM",
+      "Category": "Soporte y Drivers",
+      "Description": "Monitoreo de PC, temperaturas, ventiladores y control RGB NZXT",
+      "Source": "winget",
+      "Target": "NZXT.CAM",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
       "Id": "restore_point",
       "Name": "Crear Punto de Restauracion",
       "Category": "Soporte y Drivers",
@@ -492,16 +512,6 @@
       "Essential": false
     },
     {
-      "Id": "malwarebytes",
-      "Name": "Malwarebytes",
-      "Category": "Soporte y Drivers",
-      "Description": "Escaner antimalware y limpieza profunda de amenazas en Windows",
-      "Source": "winget",
-      "Target": "Malwarebytes.Malwarebytes",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
       "Id": "anydesk",
       "Name": "AnyDesk",
       "Category": "Soporte y Drivers",
@@ -532,9 +542,19 @@
       "Essential": false
     },
     {
+      "Id": "malwarebytes",
+      "Name": "Malwarebytes",
+      "Category": "Seguridad y VPN",
+      "Description": "Escaner antimalware y limpieza profunda de amenazas en Windows",
+      "Source": "winget",
+      "Target": "Malwarebytes.Malwarebytes",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
       "Id": "bitwarden",
       "Name": "Bitwarden",
-      "Category": "Soporte y Drivers",
+      "Category": "Seguridad y VPN",
       "Description": "Gestor de contraseñas seguro y de codigo abierto",
       "Source": "winget",
       "Target": "Bitwarden.Bitwarden",
@@ -544,10 +564,80 @@
     {
       "Id": "keepassxc",
       "Name": "KeePassXC",
-      "Category": "Soporte y Drivers",
+      "Category": "Seguridad y VPN",
       "Description": "Gestor de contraseñas 100% offline y cifrado local",
       "Source": "winget",
       "Target": "KeePassXCTeam.KeePassXC",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "protonvpn",
+      "Name": "Proton VPN",
+      "Category": "Seguridad y VPN",
+      "Description": "VPN centrada en privacidad (Suiza), codigo abierto, auditada y con plan gratuito sin limite de datos",
+      "Source": "winget",
+      "Target": "Proton.ProtonVPN",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "mullvad",
+      "Name": "Mullvad VPN",
+      "Category": "Seguridad y VPN",
+      "Description": "VPN anonima sin correo (cuenta numerica), auditada y basada en WireGuard",
+      "Source": "winget",
+      "Target": "MullvadVPN.MullvadVPN",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "cloudflare_warp",
+      "Name": "Cloudflare WARP (1.1.1.1)",
+      "Category": "Seguridad y VPN",
+      "Description": "Tunel rapido de Cloudflare con DNS privado, gratuito",
+      "Source": "winget",
+      "Target": "Cloudflare.Warp",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "wireguard",
+      "Name": "WireGuard",
+      "Category": "Seguridad y VPN",
+      "Description": "Cliente oficial del protocolo VPN moderno, ligero y rapido",
+      "Source": "winget",
+      "Target": "WireGuard.WireGuard",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "tailscale",
+      "Name": "Tailscale",
+      "Category": "Seguridad y VPN",
+      "Description": "Red privada malla (VPN zero-config) para conectar tus equipos de forma segura",
+      "Source": "winget",
+      "Target": "Tailscale.Tailscale",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "nordvpn",
+      "Name": "NordVPN",
+      "Category": "Seguridad y VPN",
+      "Description": "VPN comercial con red global, Meshnet y proteccion contra amenazas",
+      "Source": "winget",
+      "Target": "NordSecurity.NordVPN",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "windscribe",
+      "Name": "Windscribe",
+      "Category": "Seguridad y VPN",
+      "Description": "VPN con plan gratuito (10 GB/mes), bloqueador de anuncios y firewall",
+      "Source": "winget",
+      "Target": "Windscribe.Windscribe",
       "SilentArgs": "",
       "Essential": false
     },
@@ -712,6 +802,16 @@
       "Essential": false
     },
     {
+      "Id": "audacity",
+      "Name": "Audacity",
+      "Category": "Multimedia",
+      "Description": "Editor y grabador de audio multipista gratuito y de código abierto",
+      "Source": "winget",
+      "Target": "Audacity.Audacity",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
       "Id": "discord",
       "Name": "Discord",
       "Category": "Comunicacion",
@@ -748,6 +848,36 @@
       "Description": "Videollamadas y reuniones online",
       "Source": "winget",
       "Target": "Zoom.Zoom",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "slack",
+      "Name": "Slack",
+      "Category": "Comunicacion",
+      "Description": "Mensajería y colaboración en equipo por canales",
+      "Source": "winget",
+      "Target": "SlackTechnologies.Slack",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "signal",
+      "Name": "Signal",
+      "Category": "Comunicacion",
+      "Description": "Mensajería privada con cifrado de extremo a extremo",
+      "Source": "winget",
+      "Target": "OpenWhisperSystems.Signal",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "thunderbird",
+      "Name": "Mozilla Thunderbird",
+      "Category": "Comunicacion",
+      "Description": "Cliente de correo electrónico y calendario libre y multiplataforma",
+      "Source": "winget",
+      "Target": "Mozilla.Thunderbird",
       "SilentArgs": "",
       "Essential": false
     },
@@ -1482,6 +1612,66 @@
       "Essential": false
     },
     {
+      "Id": "gog_galaxy",
+      "Name": "GOG Galaxy",
+      "Category": "Juegos",
+      "Description": "Tienda y lanzador unificado de juegos DRM-free y bibliotecas externas",
+      "Source": "winget",
+      "Target": "GOG.Galaxy",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "ea_app",
+      "Name": "EA App",
+      "Category": "Juegos",
+      "Description": "Lanzador oficial de juegos de Electronic Arts para PC",
+      "Source": "winget",
+      "Target": "ElectronicArts.EADesktop",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "ubisoft_connect",
+      "Name": "Ubisoft Connect",
+      "Category": "Juegos",
+      "Description": "Lanzador oficial de juegos de Ubisoft para PC",
+      "Source": "winget",
+      "Target": "Ubisoft.Connect",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "battlenet",
+      "Name": "Battle.net",
+      "Category": "Juegos",
+      "Description": "Lanzador oficial de Blizzard Entertainment",
+      "Source": "winget",
+      "Target": "Blizzard.BattleNet",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "playnite",
+      "Name": "Playnite",
+      "Category": "Juegos",
+      "Description": "Gestor de biblioteca open source que unifica Steam, Epic, GOG, EA y emuladores",
+      "Source": "winget",
+      "Target": "Playnite.Playnite",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
+      "Id": "minecraft_launcher",
+      "Name": "Minecraft Launcher",
+      "Category": "Juegos",
+      "Description": "Lanzador oficial de Minecraft (Java & Bedrock Edition)",
+      "Source": "winget",
+      "Target": "Mojang.MinecraftLauncher",
+      "SilentArgs": "",
+      "Essential": false
+    },
+    {
       "Id": "vcredist_aio",
       "Name": "Visual C++ AIO (2005-2022)",
       "Category": "Runtimes",
@@ -1778,76 +1968,6 @@
       "Description": "Oracle Java SE Development Kit 25 LTS",
       "Source": "winget",
       "Target": "Oracle.JDK.25",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "protonvpn",
-      "Name": "Proton VPN",
-      "Category": "VPN y Privacidad",
-      "Description": "VPN centrada en privacidad (Suiza), codigo abierto, auditada y con plan gratuito sin limite de datos",
-      "Source": "winget",
-      "Target": "Proton.ProtonVPN",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "mullvad",
-      "Name": "Mullvad VPN",
-      "Category": "VPN y Privacidad",
-      "Description": "VPN anonima sin correo (cuenta numerica), auditada y basada en WireGuard",
-      "Source": "winget",
-      "Target": "MullvadVPN.MullvadVPN",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "cloudflare_warp",
-      "Name": "Cloudflare WARP (1.1.1.1)",
-      "Category": "VPN y Privacidad",
-      "Description": "Tunel rapido de Cloudflare con DNS privado, gratuito",
-      "Source": "winget",
-      "Target": "Cloudflare.Warp",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "wireguard",
-      "Name": "WireGuard",
-      "Category": "VPN y Privacidad",
-      "Description": "Cliente oficial del protocolo VPN moderno, ligero y rapido",
-      "Source": "winget",
-      "Target": "WireGuard.WireGuard",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "tailscale",
-      "Name": "Tailscale",
-      "Category": "VPN y Privacidad",
-      "Description": "Red privada malla (VPN zero-config) para conectar tus equipos de forma segura",
-      "Source": "winget",
-      "Target": "Tailscale.Tailscale",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "nordvpn",
-      "Name": "NordVPN",
-      "Category": "VPN y Privacidad",
-      "Description": "VPN comercial con red global, Meshnet y proteccion contra amenazas",
-      "Source": "winget",
-      "Target": "NordSecurity.NordVPN",
-      "SilentArgs": "",
-      "Essential": false
-    },
-    {
-      "Id": "windscribe",
-      "Name": "Windscribe",
-      "Category": "VPN y Privacidad",
-      "Description": "VPN con plan gratuito (10 GB/mes), bloqueador de anuncios y firewall",
-      "Source": "winget",
-      "Target": "Windscribe.Windscribe",
       "SilentArgs": "",
       "Essential": false
     }

@@ -54,6 +54,7 @@ const CATEGORY_GRADIENTS = {
   'juegos': ['#9333ea', '#ec4899'],
   'runtimes': ['#475569', '#64748b'],
   'java': ['#b45309', '#ea580c'],
+  'seguridad y vpn': ['#6d28d9', '#0ea5e9'],
   'vpn y privacidad': ['#6d28d9', '#0ea5e9'],
   'instaladores locales': ['#0f766e', '#14b8a6'],
   'resultados online (winget)': ['#059669', '#22c55e']
@@ -78,6 +79,7 @@ const CATEGORY_ICONS = {
   'runtimes': 'cpu',
   'runtimes y java': 'cpu',
   'java': 'coffee',
+  'seguridad y vpn': 'shield',
   'vpn y privacidad': 'shield',
   'instaladores locales': 'folder-down',
   'resultados online (winget)': 'globe'
@@ -181,14 +183,21 @@ function refreshIcons() {
 function applyNyanBarPosition(bar, runner, pct) {
   const safe = Math.max(0, Math.min(100, Number(pct) || 0));
   if (safe <= 0.05) {
-    if (bar) bar.style.width = '0px';
+    if (bar) {
+      bar.style.width = '0%';
+      bar.style.borderRadius = '6px 0 0 6px';
+    }
     if (runner) runner.style.left = '16px';
     return;
   }
-  // Anclar el borde derecho del arcoiris exactamente al cuerpo del gato (misma coordenada CSS)
-  const pos = `clamp(16px, ${safe.toFixed(2)}%, calc(100% - 16px))`;
-  if (bar) bar.style.width = pos;
-  if (runner) runner.style.left = pos;
+  // El arcoiris recorre el 100% real del track sin dejar hueco al final; el gato se mantiene dentro del borde derecho
+  if (bar) {
+    bar.style.width = `${safe.toFixed(2)}%`;
+    bar.style.borderRadius = safe >= 99.5 ? '6px' : '6px 0 0 6px';
+  }
+  if (runner) {
+    runner.style.left = `clamp(16px, ${safe.toFixed(2)}%, calc(100% - 17px))`;
+  }
 }
 
 function escapeHtml(str) {
@@ -412,7 +421,7 @@ function startSmoothLoader(waitForBackend) {
           loaderState.pendingOutdated = null;
           showOutdatedModal(items, false);
         }
-      }, 180);
+      }, 300);
       return;
     }
 
@@ -433,23 +442,42 @@ function replayLoadingScreen() {
    ========================================================================== */
 function updateEnvHeader() {
   const netBadge = document.getElementById('netBadge');
-  const netIcon = document.getElementById('netBadgeIcon');
+  const netIconWrap = document.getElementById('netBadgeIconWrap');
+  const netLabelEl = document.getElementById('netBadgeLabel');
   const diagNet = document.getElementById('diagNetVal');
+  let iconName = 'wifi-off';
+
   if (state.env.hasInternet) {
-    const netLabel = state.env.networkLabel ? state.env.networkLabel : 'Internet: Conectado';
+    const rawLabel = (state.env.networkLabel || '').trim();
+    const low = rawLabel.toLowerCase();
+    const isEth = low.includes('ethernet');
+    const netTitle = rawLabel ? `${rawLabel} (Conectado)` : 'Internet: Conectado';
     netBadge.className = 'env-badge icon-pill';
-    netBadge.title = `${netLabel} (OK)`;
-    if (netIcon) netIcon.setAttribute('data-lucide', netLabel.toLowerCase().includes('ethernet') ? 'globe' : 'wifi');
-    if (diagNet) diagNet.textContent = state.env.networkLabel ? state.env.networkLabel : 'Conectado (OK)';
+    netBadge.title = netTitle;
+    iconName = isEth ? 'ethernet-port' : 'wifi';
+    if (netLabelEl) {
+      if (low.includes('ethernet') && low.includes('wi-fi')) netLabelEl.textContent = 'Ethernet + Wi-Fi';
+      else if (isEth) netLabelEl.textContent = 'Ethernet';
+      else if (low.includes('wi-fi') || low.includes('wifi')) netLabelEl.textContent = 'Wi-Fi';
+      else netLabelEl.textContent = 'Online';
+    }
+    if (diagNet) diagNet.textContent = rawLabel ? rawLabel : 'Conectado (OK)';
   } else {
     netBadge.className = 'env-badge icon-pill offline';
     netBadge.title = 'Sin Internet (Modo Offline)';
-    if (netIcon) netIcon.setAttribute('data-lucide', 'wifi-off');
+    iconName = 'wifi-off';
+    if (netLabelEl) netLabelEl.textContent = 'Offline';
     if (diagNet) diagNet.textContent = 'Sin conexión';
   }
 
+  if (netIconWrap && netIconWrap.dataset.icon !== iconName) {
+    netIconWrap.dataset.icon = iconName;
+    netIconWrap.innerHTML = `<i data-lucide="${iconName}" style="width: 14px; height: 14px;"></i>`;
+    refreshIcons();
+  }
+
   const diagVer = document.getElementById('diagAppVerVal');
-  if (diagVer) diagVer.textContent = `v${state.env.appVersion || '1.1.0'}`;
+  if (diagVer) diagVer.textContent = `v${state.env.appVersion || '1.1.2'}`;
 
   const selfBtn = document.getElementById('btnSelfUpdate');
   const selfLbl = document.getElementById('btnSelfUpdateLabel');
@@ -457,12 +485,25 @@ function updateEnvHeader() {
   if (selfBtn) {
     if (su && su.available && state.env.hasInternet) {
       if (selfLbl) selfLbl.textContent = `Actualizar qInstall ${su.tagName || ''}`.trim();
-      selfBtn.title = `Nueva versión ${su.tagName || ''} disponible (actual: v${su.currentVersion || state.env.appVersion || '1.1.0'})`;
+      selfBtn.title = `Nueva versión ${su.tagName || ''} disponible (actual: v${su.currentVersion || state.env.appVersion || '1.1.2'})`;
       selfBtn.style.display = 'inline-flex';
     } else {
       selfBtn.style.display = 'none';
     }
   }
+
+  const outdatedCount = getOutdatedUsbApps().length || state.env.outdatedCount || 0;
+  const storBadge = document.getElementById('storageOutdatedBadge');
+  if (storBadge) {
+    if (outdatedCount > 0) {
+      storBadge.textContent = String(outdatedCount);
+      storBadge.style.display = 'inline-flex';
+      storBadge.title = `${outdatedCount} ejecutable(s) en el pendrive con nueva versión`;
+    } else {
+      storBadge.style.display = 'none';
+    }
+  }
+  updateUsbUpdatesBanner();
 
   const wgBadge = document.getElementById('wingetBadge');
   const wgIcon = document.getElementById('wingetBadgeIcon');
@@ -864,8 +905,9 @@ function applySingleAppUpdate(msg) {
   }
   if (typeof msg.updatesCount === 'number') {
     state.env.updatesCount = msg.updatesCount;
-    updateEnvHeader();
   }
+  state.env.outdatedCount = getOutdatedUsbApps().length;
+  updateEnvHeader();
   if (msg.uncheck) {
     state.selectedKeys.delete(msg.key);
     state.selectedOnlineMap.delete(msg.key);
@@ -1858,30 +1900,116 @@ function confirmPurgeOfflineCache() {
   );
 }
 
+let usbBannerDismissedCount = -1;
+
+function getOutdatedUsbApps() {
+  return (state.apps || []).filter(a => a && a.outdated);
+}
+
+function updateUsbUpdatesBanner() {
+  const banner = document.getElementById('usbUpdatesBanner');
+  if (!banner) return;
+  const outdated = getOutdatedUsbApps();
+  if (!state.env.hasInternet || outdated.length === 0) {
+    banner.style.display = 'none';
+    if (outdated.length === 0) usbBannerDismissedCount = -1;
+    return;
+  }
+  if (usbBannerDismissedCount === outdated.length) {
+    banner.style.display = 'none';
+    return;
+  }
+
+  const titleEl = document.getElementById('usbBannerTitle');
+  const subEl = document.getElementById('usbBannerSub');
+  const actLbl = document.getElementById('usbBannerActionLabel');
+  const n = outdated.length;
+
+  if (titleEl) {
+    titleEl.textContent = n === 1
+      ? '1 ejecutable en tu pendrive tiene una versión más reciente'
+      : `${n} ejecutables en tu pendrive tienen una versión más reciente`;
+  }
+  if (subEl) {
+    const preview = outdated.slice(0, 4).map(a => {
+      const loc = a.cachedVersion ? `v${escapeHtml(a.cachedVersion)}` : 'anterior';
+      const lat = a.latestVersion ? `v${escapeHtml(a.latestVersion)}` : 'nueva';
+      return `<span class="usb-banner-chip"><b>${escapeHtml(a.name)}</b> <span>${loc} → ${lat}</span></span>`;
+    }).join('');
+    const more = n > 4 ? `<span class="usb-banner-chip more">+${n - 4} más</span>` : '';
+    subEl.innerHTML = preview + more;
+  }
+  if (actLbl) {
+    actLbl.textContent = n === 1 ? 'Actualizar en USB' : `Actualizar todos (${n})`;
+  }
+  banner.style.display = 'flex';
+  refreshIcons();
+}
+
+function dismissUsbUpdatesBanner() {
+  usbBannerDismissedCount = getOutdatedUsbApps().length;
+  const banner = document.getElementById('usbUpdatesBanner');
+  if (banner) banner.style.display = 'none';
+}
+
+function openOutdatedUsbModal() {
+  const outdated = getOutdatedUsbApps();
+  if (outdated.length === 0) {
+    showToast('Todos los ejecutables de tu pendrive están al día.', 'success');
+    return;
+  }
+  const items = outdated.map(a => ({
+    key: a.key,
+    name: a.name,
+    localVersion: a.cachedVersion || '?',
+    latestVersion: a.latestVersion || 'nueva'
+  }));
+  showOutdatedModal(items, false);
+}
+
+function updateAllOutdatedUsb() {
+  if (state.isBusy) return;
+  if (!state.env.hasInternet) {
+    showToast('Se requiere Internet para actualizar los ejecutables del pendrive.', 'warn');
+    return;
+  }
+  const keys = getOutdatedUsbApps().map(a => a.key);
+  if (keys.length === 0) return;
+  postToHost({ action: 'replaceOutdated', keys });
+}
+
 function showOutdatedModal(items, isMandatoryBlock, silent, upgrade) {
   if (!items || items.length === 0) return;
   const rows = items.map(it =>
-    `<div class="dialog-row-warn">• ${escapeHtml(it.name)}: descargado v${escapeHtml(it.localVersion)} → nueva v${escapeHtml(it.latestVersion)}</div>`
+    `<div class="outdated-item-row">
+      <span class="outdated-item-name">${escapeHtml(it.name)}</span>
+      <span class="outdated-ver-flow">
+        <span class="ver-pill old">v${escapeHtml(it.localVersion || '?')}</span>
+        <span class="ver-arrow">→</span>
+        <span class="ver-pill new">v${escapeHtml(it.latestVersion || 'nueva')}</span>
+      </span>
+    </div>`
   ).join('');
 
   const keys = items.map(it => it.key);
+  const count = items.length;
   const title = isMandatoryBlock
-    ? 'Instaladores desactualizados — Purga requerida'
-    : 'Nueva versión detectada para instaladores descargados';
+    ? `Instaladores del pendrive desactualizados (${count})`
+    : `Actualizaciones disponibles para tu pendrive (${count})`;
   const desc = isMandatoryBlock
-    ? 'Para un buen funcionamiento, <b>debes purgar y reemplazar</b> estos instaladores descargados antiguos antes de instalar:'
-    : 'Salió una nueva versión para estos instaladores descargados en tu pendrive. Conviene purgar los antiguos o reemplazarlos ahora para buen funcionamiento:';
+    ? 'Para evitar errores de instalación, <b>reemplaza primero</b> estos ejecutables antiguos de tu pendrive antes de continuar:'
+    : 'Se encontraron versiones más recientes para estos ejecutables guardados en tu pendrive. Puedes reemplazar todos automáticamente en 1 clic:';
 
-  const purgeOnlyBtn = `<button class="btn-header" onclick="closeDialogModal(); postToHost({ action: 'purgeOutdated', keys: ${escapeHtml(JSON.stringify(keys))} })">Purgar antiguos</button>`;
+  const purgeOnlyBtn = `<button class="btn-header" onclick="closeDialogModal(); postToHost({ action: 'purgeOutdated', keys: ${escapeHtml(JSON.stringify(keys))} })">Solo purgar</button>`;
 
   const actionBtn = isMandatoryBlock
-    ? `<button class="btn-install" style="height:34px;padding:0 16px;font-size:12.5px;" onclick="confirmMandatoryReplace(${!!silent}, ${!!upgrade})">Purgar, reemplazar e instalar</button>`
-    : `<button class="btn-offline-dl" style="height:34px;padding:0 16px;font-size:12.5px;" onclick="closeDialogModal(); postToHost({ action: 'replaceOutdated', keys: ${escapeHtml(JSON.stringify(keys))} })">Purgar y descargar nuevos</button>`;
+    ? `<button class="btn-install" style="height:36px;padding:0 18px;font-size:12.5px;" onclick="confirmMandatoryReplace(${!!silent}, ${!!upgrade})">Actualizar USB e instalar</button>`
+    : `<button class="btn-offline-dl" style="height:36px;padding:0 18px;font-size:12.5px;" onclick="closeDialogModal(); postToHost({ action: 'replaceOutdated', keys: ${escapeHtml(JSON.stringify(keys))} })">Actualizar todos (${count})</button>`;
 
   openDialogModal(
     title,
-    `<p style="font-size:13px; color:var(--text-secondary);">${desc}</p><div class="dialog-list">${rows}</div>`,
-    `<button class="btn-header" onclick="closeDialogModal()">${isMandatoryBlock ? 'Cancelar' : 'Después'}</button>${purgeOnlyBtn}${actionBtn}`
+    `<p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px;">${desc}</p><div class="dialog-list outdated-list">${rows}</div>`,
+    `<button class="btn-header" onclick="closeDialogModal()">${isMandatoryBlock ? 'Cancelar' : 'Más tarde'}</button>${purgeOnlyBtn}${actionBtn}`
   );
 }
 
