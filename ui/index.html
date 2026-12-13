@@ -264,9 +264,6 @@
       </div>
     </div>
 
-    <!-- BARRA PERSISTENTE DE CATEGORÍAS (SIEMPRE VISIBLE EN TODAS LAS VISTAS) -->
-    <nav class="gallery-cat-bar persistent-cat-bar" id="galleryCatBar" aria-label="Categorías"></nav>
-
     <!-- BANNER DE ACTUALIZACIONES PENDIENTES EN PENDRIVE (USB) -->
     <div class="usb-updates-banner" id="usbUpdatesBanner" style="display: none;" role="region" aria-label="Actualizaciones del pendrive">
       <div class="usb-banner-left">
@@ -291,27 +288,40 @@
       </div>
     </div>
 
-    <!-- VISTA TABLA PRINCIPAL -->
-    <main class="app-table-container" id="appTableContainer" style="display: flex;">
-      <div class="dense-table-wrapper">
-        <table class="dense-table">
-          <thead>
-            <tr>
-              <th style="width: 38px; text-align:center;">
-                <input type="checkbox" id="tableHeaderCheck" onchange="toggleAllFromHeader(this)" style="accent-color: var(--primary); cursor: pointer;">
-              </th>
-              <th>Aplicación</th>
-              <th>Categoría</th>
-              <th>Instalador Local</th>
-              <th>Origen</th>
-              <th>Estado</th>
-              <th style="text-align: right;">Acción</th>
-            </tr>
-          </thead>
-          <tbody id="denseTableBody"></tbody>
-        </table>
-      </div>
-    </main>
+    <!-- CONTENEDOR PRINCIPAL (SIDEBAR O BARRA SUPERIOR + TABLA) -->
+    <div class="catalog-shell layout-sidebar" id="catalogShell">
+      <aside class="cat-nav-wrap" id="catNavWrap" aria-label="Categorías">
+        <button type="button" class="cat-scroll-btn" id="catScrollLeft" onclick="scrollCategoryBar(-260)" title="Desplazar categorías a la izquierda" aria-label="Izquierda">
+          <i data-lucide="chevron-left" style="width: 15px; height: 15px;"></i>
+        </button>
+        <nav class="gallery-cat-bar persistent-cat-bar" id="galleryCatBar" aria-label="Categorías"></nav>
+        <button type="button" class="cat-scroll-btn" id="catScrollRight" onclick="scrollCategoryBar(260)" title="Desplazar categorías a la derecha" aria-label="Derecha">
+          <i data-lucide="chevron-right" style="width: 15px; height: 15px;"></i>
+        </button>
+      </aside>
+
+      <!-- VISTA TABLA PRINCIPAL -->
+      <main class="app-table-container" id="appTableContainer" style="display: flex;">
+        <div class="dense-table-wrapper">
+          <table class="dense-table">
+            <thead>
+              <tr>
+                <th style="width: 38px; text-align:center;">
+                  <input type="checkbox" id="tableHeaderCheck" onchange="toggleAllFromHeader(this)" style="accent-color: var(--primary); cursor: pointer;">
+                </th>
+                <th>Aplicación</th>
+                <th>Categoría</th>
+                <th>Instalador Local</th>
+                <th>Origen</th>
+                <th>Estado</th>
+                <th style="text-align: right;">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="denseTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
 
     <!-- FOOTER + NYAN CAT PROGRESS BAR -->
     <footer class="footer">
@@ -489,6 +499,16 @@
 
         <div class="settings-group">
           <div class="settings-group-title">Apariencia y Accesos</div>
+          <div class="settings-toggle-row" style="cursor: default;">
+            <div>
+              <div class="settings-label">Navegación de Categorías</div>
+              <div class="settings-desc">Elige entre barra lateral izquierda o barra superior en 1 sola fila</div>
+            </div>
+            <div class="cat-layout-switch">
+              <button type="button" class="btn-tool cat-layout-opt" data-cat-layout="sidebar" onclick="setCategoryLayout('sidebar')"><i data-lucide="panel-left" style="width: 13px;"></i> Lateral</button>
+              <button type="button" class="btn-tool cat-layout-opt" data-cat-layout="topbar" onclick="setCategoryLayout('topbar')"><i data-lucide="panel-top" style="width: 13px;"></i> Superior</button>
+            </div>
+          </div>
           <div class="settings-actions-row">
             <button class="btn-tool" onclick="toggleSettingsModal(); openPortableExportModal();"><i data-lucide="hard-drive" style="width: 14px;"></i> Almacenamiento</button>
             <button class="btn-tool" onclick="replayLoadingScreen()"><i data-lucide="play-circle" style="width: 14px;"></i> Pantalla de Carga</button>

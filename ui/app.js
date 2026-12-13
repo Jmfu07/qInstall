@@ -34,6 +34,7 @@ const state = {
   searchSeq: 0,
   searchTimer: null,
   viewMode: 'table',
+  catLayout: localStorage.getItem('qinstall_cat_layout') || 'sidebar',
   galleryCategory: '',
   themeMode: localStorage.getItem('qinstall_theme') || 'dark',
   contextKey: null
@@ -707,13 +708,49 @@ function getFilteredApps() {
   );
 }
 
+const CATEGORY_LABELS = {
+  'Optimizacion': 'Optimización',
+  'Arranque y Reparacion': 'Arranque y Reparación',
+  'Comunicacion': 'Comunicación'
+};
+
+function getCategoryDisplayName(cat) {
+  if (cat === '__ALL__') return 'Todas';
+  return CATEGORY_LABELS[cat] || cat;
+}
+
 function getCategoryFilteredApps(baseList) {
   if (!state.galleryCategory) return [];
+  if (state.galleryCategory === '__ALL__') return baseList;
   return baseList.filter(a => (a.category || 'Otros') === state.galleryCategory);
 }
 
 function getVisibleCatalogApps() {
   return getCategoryFilteredApps(getFilteredApps());
+}
+
+function applyCategoryLayout(layout) {
+  const safe = layout === 'topbar' ? 'topbar' : 'sidebar';
+  state.catLayout = safe;
+  localStorage.setItem('qinstall_cat_layout', safe);
+  const shell = document.getElementById('catalogShell');
+  if (shell) {
+    shell.classList.toggle('layout-sidebar', safe === 'sidebar');
+    shell.classList.toggle('layout-topbar', safe === 'topbar');
+  }
+  document.querySelectorAll('.cat-layout-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.catLayout === safe);
+  });
+}
+
+function setCategoryLayout(layout) {
+  applyCategoryLayout(layout);
+  showToast(layout === 'topbar' ? 'Categorías en barra superior (1 fila).' : 'Categorías en barra lateral izquierda.', 'info');
+}
+
+function scrollCategoryBar(delta) {
+  const bar = document.getElementById('galleryCatBar');
+  if (bar) bar.scrollBy({ left: delta, behavior: 'smooth' });
 }
 
 function renderCategoryBar(filtered) {
@@ -726,9 +763,22 @@ function renderCategoryBar(filtered) {
   }
 
   const cats = [];
+  const counts = new Map();
+  const selCounts = new Map();
+  let totalSel = 0;
+
   for (const app of combined) {
     const c = app.category || 'Otros';
-    if (!cats.includes(c)) cats.push(c);
+    if (!counts.has(c)) {
+      cats.push(c);
+      counts.set(c, 0);
+      selCounts.set(c, 0);
+    }
+    counts.set(c, counts.get(c) + 1);
+    if (state.selectedKeys.has(app.key)) {
+      selCounts.set(c, selCounts.get(c) + 1);
+      totalSel++;
+    }
   }
 
   if (cats.length === 0) {
@@ -737,16 +787,26 @@ function renderCategoryBar(filtered) {
     return;
   }
 
-  if (!cats.includes(state.galleryCategory)) {
+  if (state.galleryCategory !== '__ALL__' && !cats.includes(state.galleryCategory)) {
     state.galleryCategory = cats[0];
   }
 
-  catBar.innerHTML = cats.map(c => {
+  const allActive = state.galleryCategory === '__ALL__' ? 'active' : '';
+  const allSelHtml = totalSel > 0 ? `<span class="cat-sel-dot" title="${totalSel} seleccionada(s)">${totalSel}</span>` : '';
+  const allBtn = `<button class="gallery-cat-pill ${allActive}" onclick="selectGalleryCategory('__ALL__')"><i data-lucide="layers" style="width:13px;height:13px;"></i><span class="cat-label">Todas</span><span class="cat-meta">${allSelHtml}<span class="cat-count">${combined.length}</span></span></button>`;
+
+  const catBtns = cats.map(c => {
     const enc = encodeJsArg(c);
     const active = state.galleryCategory === c ? 'active' : '';
     const iconName = CATEGORY_ICONS[c.toLowerCase()] || 'box';
-    return `<button class="gallery-cat-pill ${active}" onclick="selectGalleryCategory(decodeURIComponent('${enc}'))"><i data-lucide="${iconName}" style="width:12px;height:12px;"></i><span>${escapeHtml(c)}</span></button>`;
+    const label = getCategoryDisplayName(c);
+    const cnt = counts.get(c) || 0;
+    const sCnt = selCounts.get(c) || 0;
+    const selHtml = sCnt > 0 ? `<span class="cat-sel-dot" title="${sCnt} seleccionada(s)">${sCnt}</span>` : '';
+    return `<button class="gallery-cat-pill ${active}" onclick="selectGalleryCategory(decodeURIComponent('${enc}'))"><i data-lucide="${iconName}" style="width:13px;height:13px;"></i><span class="cat-label">${escapeHtml(label)}</span><span class="cat-meta">${selHtml}<span class="cat-count">${cnt}</span></span></button>`;
   }).join('');
+
+  catBar.innerHTML = allBtn + catBtns;
 }
 
 function renderActiveView() {
@@ -987,6 +1047,8 @@ function syncSelectionVisuals() {
     const isSel = state.selectedKeys.has(k);
     el.classList.toggle('selected', isSel);
   });
+  renderCategoryBar(getFilteredApps());
+  refreshIcons();
 }
 
 function updateCounter() {
@@ -2589,8 +2651,18 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
   } catch {}
 
   applyTheme(state.themeMode);
+  applyCategoryLayout(state.catLayout);
   updatePresetBadge();
   switchView(state.viewMode, false);
+  const catBarEl = document.getElementById('galleryCatBar');
+  if (catBarEl) {
+    catBarEl.addEventListener('wheel', (e) => {
+      if (state.catLayout === 'topbar' && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        catBarEl.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+  }
   refreshIcons();
   startSmoothLoader(true);
   postToHost({ action: 'init' });
