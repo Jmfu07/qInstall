@@ -166,21 +166,8 @@ const BASE_GENERAL_APPS = [
   'WebView2 Runtime'
 ];
 
-const uniqApps = (...lists) => Array.from(new Set(lists.flat()));
-
-const PRESET_EXTRAS = {
-  office: ['Microsoft Office 2024', 'LibreOffice', 'Zoom Workplace', 'Google Drive', 'AnyDesk'],
-  gamer: ['Steam', 'Epic Games Launcher', 'Discord', 'OBS Studio', 'MSI Afterburner', 'Process Lasso'],
-  dev: ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Windows Terminal', 'Python 3.12', 'Node.js LTS', 'Notepad++', 'Everything', 'Microsoft PowerToys'],
-  tech: ['CrystalDiskInfo', 'CPU-Z', 'HWiNFO64', 'WizTree', 'Everything', 'Rufus', 'Ventoy', 'DiskGenius', 'Revo Uninstaller', 'Autoruns (Sysinternals)', 'Malwarebytes AdwCleaner', 'AnyDesk']
-};
-
 const ESSENTIAL_PRESETS = {
   standard: [...BASE_GENERAL_APPS],
-  office: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.office),
-  gamer: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.gamer),
-  dev: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.dev),
-  tech: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.tech),
   ltsc: [
     'Microsoft Store (Instalar/Reparar)',
     'Xbox (App PC / LTSC)',
@@ -194,13 +181,11 @@ const ESSENTIAL_PRESETS = {
   ]
 };
 
+const PRESET_EXTRAS = {};
+
 const PRESET_LABELS = {
   standard: 'Básico',
-  office: 'Oficina',
-  gamer: 'Gamer',
-  dev: 'Dev',
-  tech: 'Técnico',
-  ltsc: 'LTSC'
+  ltsc: 'Windows LTSC'
 };
 
 let currentPresetName = localStorage.getItem('qinstall_active_preset') || 'standard';

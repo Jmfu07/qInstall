@@ -213,23 +213,14 @@
               <span class="essentials-preset-badge" id="currentPresetBadge">Básico</span>
             </div>
 
-            <div class="essentials-section-label">Base obligatoria + Perfiles complementarios</div>
+            <div class="essentials-section-label">Perfiles Rápidos</div>
             <div class="essentials-presets-row" onmouseleave="previewActiveProfile()">
-              <button class="btn-preset" data-preset="standard" onmouseenter="previewPresetApps('standard')" onclick="applyEssentialPreset('standard')"><i data-lucide="sparkles" style="width: 11px; height: 11px;"></i> Básico</button>
-              <button class="btn-preset" data-preset="office" onmouseenter="previewPresetApps('office')" onclick="applyEssentialPreset('office')"><i data-lucide="briefcase" style="width: 11px; height: 11px;"></i> Oficina</button>
-              <button class="btn-preset" data-preset="gamer" onmouseenter="previewPresetApps('gamer')" onclick="applyEssentialPreset('gamer')"><i data-lucide="gamepad-2" style="width: 11px; height: 11px;"></i> Gamer</button>
-              <button class="btn-preset" data-preset="dev" onmouseenter="previewPresetApps('dev')" onclick="applyEssentialPreset('dev')"><i data-lucide="code-2" style="width: 11px; height: 11px;"></i> Dev</button>
-              <button class="btn-preset" data-preset="tech" onmouseenter="previewPresetApps('tech')" onclick="applyEssentialPreset('tech')"><i data-lucide="wrench" style="width: 11px; height: 11px;"></i> Técnico</button>
-              <button class="btn-preset" data-preset="ltsc" onmouseenter="previewPresetApps('ltsc')" onclick="applyEssentialPreset('ltsc')"><i data-lucide="box" style="width: 11px; height: 11px;"></i> LTSC</button>
-            </div>
-
-            <div class="profile-preview-box" id="profilePreviewBox">
-              <div class="profile-preview-title" id="profilePreviewTitle">Este perfil incluye:</div>
-              <div class="profile-preview-chips" id="profilePreviewChips"></div>
+              <button class="btn-preset" data-preset="standard" onmouseenter="previewPresetApps('standard')" onclick="applyEssentialPreset('standard')"><i data-lucide="sparkles" style="width: 12px; height: 12px;"></i> Básico (Post-Formateo)</button>
+              <button class="btn-preset" data-preset="ltsc" onmouseenter="previewPresetApps('ltsc')" onclick="applyEssentialPreset('ltsc')"><i data-lucide="box" style="width: 12px; height: 12px;"></i> Windows LTSC</button>
             </div>
 
             <div class="essentials-section-label" style="display:flex; justify-content:space-between; align-items:center;">
-              <span>Mis Perfiles (crear y exportar)</span>
+              <span>Mis Perfiles (en profiles.json)</span>
               <span class="profile-io-actions">
                 <button type="button" class="btn-mini-io" onclick="exportCustomProfiles()" title="Exportar perfiles a archivo .json"><i data-lucide="download" style="width: 11px; height: 11px;"></i> Exportar</button>
                 <button type="button" class="btn-mini-io" onclick="triggerImportProfiles()" title="Importar perfiles desde archivo .json"><i data-lucide="upload" style="width: 11px; height: 11px;"></i> Importar</button>
@@ -237,10 +228,15 @@
             </div>
             <input type="file" id="importProfilesInput" accept=".json,application/json" style="display:none;" onchange="handleImportProfilesFile(event)">
             <div class="custom-profile-save-row">
-              <input type="text" id="newProfileNameInput" class="essentials-search-input" style="margin:0; flex:1;" placeholder="Nombre (ej. PC Cliente)..." maxlength="32">
-              <button type="button" class="btn-tool" style="height:28px; padding:0 9px; font-size:11px; flex-shrink:0;" onclick="saveSelectionAsNamedProfile()" title="Guarda las apps marcadas actualmente como un nuevo perfil">+ Crear</button>
+              <input type="text" id="newProfileNameInput" class="essentials-search-input" style="margin:0; flex:1;" placeholder="Nombre de tu perfil (ej. PC Cliente, Mi Laptop)..." maxlength="32">
+              <button type="button" class="btn-tool" style="height:34px; padding:0 12px; font-size:12px; flex-shrink:0;" onclick="saveSelectionAsNamedProfile()" title="Guarda las apps marcadas actualmente como un nuevo perfil">+ Crear perfil</button>
             </div>
             <div class="custom-profiles-row" id="customProfilesList"></div>
+
+            <div class="profile-preview-box" id="profilePreviewBox">
+              <div class="profile-preview-title" id="profilePreviewTitle">Este perfil incluye:</div>
+              <div class="profile-preview-chips" id="profilePreviewChips"></div>
+            </div>
           </div>
         </div>
 
