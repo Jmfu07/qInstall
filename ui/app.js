@@ -172,13 +172,21 @@ const BASE_GENERAL_APPS = [
 
 const uniqApps = (...lists) => Array.from(new Set(lists.flat()));
 
+const PRESET_EXTRAS = {
+  office: ['Microsoft Office 2024', 'LibreOffice', 'Zoom Workplace', 'Google Drive'],
+  gamer: ['Steam', 'Epic Games Launcher', 'Discord', 'OBS Studio', 'MSI Afterburner', 'Process Lasso'],
+  dev: ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Windows Terminal', 'Python 3.12', 'Node.js LTS', 'Notepad++', 'Microsoft PowerToys'],
+  tech: ['CrystalDiskInfo', 'CPU-Z', 'HWiNFO64', 'Rufus', 'Ventoy', 'DiskGenius', 'Revo Uninstaller', 'Autoruns (Sysinternals)', 'Malwarebytes AdwCleaner'],
+  ltsc: ['Microsoft Store (Instalar/Reparar)', 'Xbox (App PC / LTSC)', 'Xbox Game Bar (LTSC)', 'Xbox Gaming Services (LTSC)']
+};
+
 const ESSENTIAL_PRESETS = {
   standard: [...BASE_GENERAL_APPS],
-  office: uniqApps(BASE_GENERAL_APPS, ['Microsoft Office 2024', 'LibreOffice', 'Zoom Workplace', 'Google Drive']),
-  gamer: uniqApps(BASE_GENERAL_APPS, ['Steam', 'Epic Games Launcher', 'Discord', 'OBS Studio', 'MSI Afterburner', 'Process Lasso']),
-  dev: uniqApps(BASE_GENERAL_APPS, ['Visual Studio Code', 'Git', 'GitHub Desktop', 'Windows Terminal', 'Python 3.12', 'Node.js LTS', 'Notepad++', 'Microsoft PowerToys']),
-  tech: uniqApps(BASE_GENERAL_APPS, ['CrystalDiskInfo', 'CPU-Z', 'HWiNFO64', 'Rufus', 'Ventoy', 'DiskGenius', 'Revo Uninstaller', 'Autoruns (Sysinternals)', 'Malwarebytes AdwCleaner']),
-  ltsc: ['Microsoft Store (Instalar/Reparar)', 'Xbox (App PC / LTSC)', 'Xbox Game Bar (LTSC)', 'Xbox Gaming Services (LTSC)', 'Visual C++ AIO (2005-2022)', 'DirectX Runtime', '.NET Desktop Runtime 8 LTS', '.NET Desktop Runtime 10 LTS', 'WebView2 Runtime']
+  office: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.office),
+  gamer: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.gamer),
+  dev: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.dev),
+  tech: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.tech),
+  ltsc: uniqApps(BASE_GENERAL_APPS, PRESET_EXTRAS.ltsc)
 };
 
 const PRESET_LABELS = {
@@ -1095,7 +1103,7 @@ function getProfileDisplayName(name) {
   return PRESET_LABELS[name] || (name.charAt(0).toUpperCase() + name.slice(1));
 }
 
-function renderProfilePreview(label, appList) {
+function renderProfilePreview(label, appList, presetKey) {
   const titleEl = document.getElementById('profilePreviewTitle');
   const chipsEl = document.getElementById('profilePreviewChips');
   if (!titleEl || !chipsEl) return;
@@ -1105,12 +1113,28 @@ function renderProfilePreview(label, appList) {
 
   titleEl.textContent = list.length === 0
     ? `${label}: sin aplicaciones`
-    : `${label} trae ${list.length} apps (${pendingCount} por instalar):`;
+    : `${label} — ${list.length} apps en total (${pendingCount} por instalar):`;
 
   if (list.length === 0) {
-    chipsEl.innerHTML = '<span class="custom-profiles-empty">Marca apps abajo o en el catálogo.</span>';
+    chipsEl.innerHTML = '<span class="custom-profiles-empty">Marca apps en el catálogo y créalo arriba.</span>';
     return;
   }
+
+  // Para perfiles complementarios (Oficina, Gamer, Dev, Técnico, LTSC), mostrar la Base General compactada + solo sus extras
+  const extras = presetKey && PRESET_EXTRAS[presetKey] ? PRESET_EXTRAS[presetKey] : null;
+  if (extras) {
+    const basePending = BASE_GENERAL_APPS.filter(n => !installedSet.has(n)).length;
+    const baseTip = `Base obligatoria (${BASE_GENERAL_APPS.length} apps): ${BASE_GENERAL_APPS.join(', ')}`;
+    const baseChip = `<span class="profile-preview-chip base-badge" title="${escapeHtml(baseTip)}">★ Base General (${BASE_GENERAL_APPS.length}${basePending > 0 ? `, ${basePending} pend.` : ', ✓'})</span>`;
+    const extraChips = extras.map(name => {
+      const isInst = installedSet.has(name);
+      const tip = isInst ? 'Ya instalada en esta PC' : 'Complemento de este perfil';
+      return `<span class="profile-preview-chip${isInst ? ' installed' : ''}" title="${tip}">${isInst ? '✓ ' : '+ '}${escapeHtml(name)}</span>`;
+    }).join('');
+    chipsEl.innerHTML = baseChip + extraChips;
+    return;
+  }
+
   chipsEl.innerHTML = list.map(name => {
     const isInst = installedSet.has(name);
     const tip = isInst ? 'Ya instalada en esta PC' : 'Se marcará para instalar';
@@ -1120,17 +1144,84 @@ function renderProfilePreview(label, appList) {
 
 function previewPresetApps(presetKey) {
   if (!ESSENTIAL_PRESETS[presetKey]) return;
-  renderProfilePreview(getProfileDisplayName(presetKey), ESSENTIAL_PRESETS[presetKey]);
+  renderProfilePreview(getProfileDisplayName(presetKey), ESSENTIAL_PRESETS[presetKey], presetKey);
 }
 
 function previewCustomProfileApps(name) {
   const list = customProfiles && customProfiles[name];
   if (!Array.isArray(list)) return;
-  renderProfilePreview(name, list);
+  renderProfilePreview(name, list, null);
 }
 
 function previewActiveProfile() {
-  renderProfilePreview(getProfileDisplayName(currentPresetName), currentEssentialApps);
+  const pk = ESSENTIAL_PRESETS[currentPresetName] ? currentPresetName : null;
+  renderProfilePreview(getProfileDisplayName(currentPresetName), currentEssentialApps, pk);
+}
+
+function exportCustomProfiles() {
+  const names = Object.keys(customProfiles || {});
+  const payload = {
+    app: 'qInstall',
+    exportedAt: new Date().toISOString(),
+    activePreset: currentPresetName,
+    customProfiles: names.length > 0 ? customProfiles : { [getProfileDisplayName(currentPresetName)]: currentEssentialApps }
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = names.length === 1
+    ? `qinstall-perfil-${names[0].toLowerCase().replace(/[^a-z0-9_-]+/g, '-')}.json`
+    : 'qinstall-perfiles.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Perfiles exportados en archivo .json.', 'success');
+}
+
+function triggerImportProfiles() {
+  const inp = document.getElementById('importProfilesInput');
+  if (inp) {
+    inp.value = '';
+    inp.click();
+  }
+}
+
+function handleImportProfilesFile(ev) {
+  const file = ev && ev.target && ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      const incoming = parsed && parsed.customProfiles && typeof parsed.customProfiles === 'object'
+        ? parsed.customProfiles
+        : (parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null);
+      if (!incoming) throw new Error('Formato no válido');
+      let imported = 0;
+      for (const [k, v] of Object.entries(incoming)) {
+        const name = String(k || '').trim();
+        if (!name || !Array.isArray(v)) continue;
+        const clean = v.map(x => String(x || '').trim()).filter(Boolean);
+        if (clean.length > 0) {
+          customProfiles[name] = clean;
+          imported++;
+        }
+      }
+      if (imported === 0) {
+        showToast('El archivo no contiene perfiles válidos.', 'warn');
+        return;
+      }
+      localStorage.setItem('qinstall_custom_profiles', JSON.stringify(customProfiles));
+      persistPortableProfiles();
+      renderCustomProfiles();
+      showToast(`${imported} perfil(es) importado(s) y guardados en profiles.json.`, 'success');
+    } catch {
+      showToast('No se pudo leer el archivo JSON de perfiles.', 'warn');
+    }
+  };
+  reader.readAsText(file);
 }
 
 function renderCustomProfiles() {
@@ -1138,7 +1229,7 @@ function renderCustomProfiles() {
   if (!wrap) return;
   const names = Object.keys(customProfiles || {});
   if (names.length === 0) {
-    wrap.innerHTML = '<span class="custom-profiles-empty">Aún no guardaste perfiles propios. Marca tus apps y guárdalas aquí.</span>';
+    wrap.innerHTML = '<span class="custom-profiles-empty">Marca tus apps en el catálogo, pon un nombre y pulsa + Crear (luego puedes Exportar).</span>';
     return;
   }
   wrap.innerHTML = names.map(name => {
@@ -1178,9 +1269,9 @@ function saveSelectionAsNamedProfile() {
   persistPortableProfiles();
   if (inp) inp.value = '';
   renderCustomProfiles();
-  renderEssentialsPicker();
   updatePresetBadge();
-  showToast(`Perfil "${rawName}" guardado en profiles.json (${listToSave.length} apps).`, 'success');
+  previewActiveProfile();
+  showToast(`Perfil "${rawName}" guardado (${listToSave.length} apps). Puedes exportarlo con Exportar.`, 'success');
 }
 
 function applyNamedCustomProfile(name) {
@@ -1193,7 +1284,6 @@ function applyNamedCustomProfile(name) {
   persistPortableProfiles();
   updatePresetBadge();
   renderCustomProfiles();
-  renderEssentialsPicker();
   document.getElementById('filterEssentials').classList.remove('active');
   toggleEssentials();
   document.getElementById('essentialsMenu').classList.remove('show');
@@ -1213,6 +1303,7 @@ function deleteNamedCustomProfile(name) {
   persistPortableProfiles();
   renderCustomProfiles();
   updatePresetBadge();
+  previewActiveProfile();
   showToast(`Perfil "${name}" eliminado.`, 'info');
 }
 
@@ -1228,22 +1319,7 @@ function toggleSelectedOnlyFilter() {
 
 function renderEssentialsPicker() {
   const picker = document.getElementById('essentialsPicker');
-  const qEl = document.getElementById('essentialsSearchInput');
-  const q = qEl ? qEl.value.toLowerCase().trim() : '';
-  const list = q
-    ? state.apps.filter(a => (a.name && a.name.toLowerCase().includes(q)) || (a.category && a.category.toLowerCase().includes(q)))
-    : state.apps;
-
-  picker.innerHTML = list.map(app => {
-    const checked = currentEssentialApps.includes(app.name);
-    const enc = encodeJsArg(app.name);
-    return `
-      <label class="essentials-picker-item">
-        <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePickerApp(decodeURIComponent('${enc}'), this.checked)">
-        <span>${escapeHtml(app.name)}</span>
-      </label>`;
-  }).join('');
-  document.getElementById('essentialsCountLabel').textContent = `${currentEssentialApps.length} apps`;
+  if (!picker) return;
 }
 
 function togglePickerApp(name, checked) {
