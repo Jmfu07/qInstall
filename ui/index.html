@@ -186,7 +186,10 @@
     <div class="toolbar">
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="Filtrar catálogo o buscar online en Winget...">
-        <span class="search-key-hint" title="Presiona '/' para buscar">/</span>
+        <button type="button" class="search-clear-btn" id="searchClearBtn" onclick="clearSearchInput()" title="Limpiar búsqueda (Esc)" aria-label="Limpiar búsqueda" style="display: none;">
+          <i data-lucide="x" style="width: 14px; height: 14px;"></i>
+        </button>
+        <span class="search-key-hint" id="searchKeyHint" title="Presiona '/' para buscar">/</span>
       </div>
 
       <div class="toolbar-filters">

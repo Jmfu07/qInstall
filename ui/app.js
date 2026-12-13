@@ -2211,9 +2211,26 @@ function showToast(message, level = 'info') {
    SEARCH INPUT & KEYBOARD SHORTCUTS
    ========================================================================== */
 const searchInput = document.getElementById('searchInput');
+const searchClearBtn = document.getElementById('searchClearBtn');
+const searchKeyHint = document.getElementById('searchKeyHint');
+
+function updateSearchClearState() {
+  const hasText = searchInput && searchInput.value.length > 0;
+  if (searchClearBtn) searchClearBtn.style.display = hasText ? 'inline-flex' : 'none';
+  if (searchKeyHint) searchKeyHint.style.display = hasText ? 'none' : '';
+}
+
+function clearSearchInput() {
+  if (!searchInput) return;
+  searchInput.value = '';
+  searchInput.dispatchEvent(new Event('input'));
+  searchInput.focus();
+}
+
 searchInput.addEventListener('input', () => {
   clearTimeout(state.searchTimer);
   state.searchQuery = searchInput.value;
+  updateSearchClearState();
   const q = state.searchQuery.trim();
 
   if (q.length < 2) {

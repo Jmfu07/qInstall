@@ -447,6 +447,18 @@ body {
   border: 1px solid var(--border-subtle); border-radius: 4px;
   padding: 1px 6px; pointer-events: none;
 }
+.search-clear-btn {
+  position: absolute; right: 7px;
+  width: 24px; height: 24px; border-radius: 6px;
+  border: none; background: transparent;
+  color: var(--text-muted); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.search-clear-btn:hover {
+  background: var(--bg-surface-3);
+  color: var(--text-primary);
+}
 
 .toolbar-filters, .toolbar-tools { display: flex; align-items: center; gap: 8px; }
 
