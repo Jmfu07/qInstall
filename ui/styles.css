@@ -387,10 +387,10 @@ body {
 /* Theme Dropdown */
 .theme-dropdown-wrap { position: relative; }
 .theme-menu {
-  position: absolute; top: calc(100% + 6px); right: 0; width: 245px;
+  position: absolute; top: calc(100% + 6px); right: 0; width: 280px;
   background: var(--bg-surface-1); border: 1px solid var(--border-medium);
   border-radius: var(--radius-md); box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
-  padding: 6px; display: none; flex-direction: column; gap: 3px; z-index: 1000;
+  padding: 8px; display: none; flex-direction: column; gap: 4px; z-index: 1000;
   animation: menuSlideDown 0.16s ease forwards;
 }
 [data-theme="light"] .theme-menu { box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16); }
@@ -502,21 +502,22 @@ body {
 .btn-essentials-arrow:hover { background: rgba(139, 92, 246, 0.16); color: var(--primary); }
 
 .essentials-menu {
-  position: absolute; top: calc(100% + 6px); left: 0; width: 330px;
+  position: absolute; top: calc(100% + 8px); left: 0;
+  width: min(540px, calc(100vw - 40px));
   background: var(--bg-surface-1); border: 1px solid var(--border-medium);
-  border-radius: var(--radius-md); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
-  padding: 12px; display: none; flex-direction: column; gap: 10px; z-index: 1000;
+  border-radius: var(--radius-lg); box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72);
+  padding: 16px 18px; display: none; flex-direction: column; gap: 12px; z-index: 1000;
   animation: menuSlideDown 0.16s ease forwards;
 }
-[data-theme="light"] .essentials-menu { box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18); }
+[data-theme="light"] .essentials-menu { box-shadow: 0 18px 42px rgba(15, 23, 42, 0.2); }
 .essentials-menu.show { display: flex; }
 .essentials-menu-header {
   display: flex; align-items: center; justify-content: space-between;
-  padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle);
-  font-size: 12px; font-weight: 700;
+  padding-bottom: 10px; border-bottom: 1px solid var(--border-subtle);
+  font-size: 13.5px; font-weight: 700;
 }
 .essentials-preset-badge {
-  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: var(--radius-full);
+  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: var(--radius-full);
   background: rgba(139, 92, 246, 0.16); color: var(--primary);
   border: 1px solid rgba(139, 92, 246, 0.3); font-family: 'Cascadia Code', monospace;
 }
@@ -1128,23 +1129,23 @@ body {
 .modal-backdrop.show { display: flex; animation: fadeIn 0.18s ease forwards; }
 
 .modal-box {
-  width: 100%; max-width: 560px; background: var(--bg-surface-1);
+  width: 100%; max-width: 680px; background: var(--bg-surface-1);
   border: 1px solid var(--border-medium); border-radius: var(--radius-lg);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
   display: flex; flex-direction: column; overflow: hidden;
   animation: scaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 .modal-header {
-  padding: 15px 20px; border-bottom: 1px solid var(--border-subtle);
+  padding: 16px 22px; border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-surface-2); display: flex; align-items: center; justify-content: space-between;
 }
-.modal-title { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; }
+.modal-title { display: flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 700; }
 .modal-close {
   background: transparent; border: none; color: var(--text-muted);
   cursor: pointer; padding: 4px; border-radius: var(--radius-sm); display: flex;
 }
 .modal-close:hover { color: var(--text-primary); background: var(--bg-surface-3); }
-.modal-body { padding: 18px 20px; overflow-y: auto; max-height: 70vh; display: flex; flex-direction: column; gap: 14px; }
+.modal-body { padding: 20px 24px; overflow-y: auto; max-height: 78vh; display: flex; flex-direction: column; gap: 15px; }
 .storage-card {
   background: var(--bg-surface-1); border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
@@ -1153,7 +1154,7 @@ body {
 .storage-bar-track { height: 7px; border-radius: 99px; background: var(--bg-surface-3); overflow: hidden; }
 .storage-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--cyan-accent)); transition: width 0.3s ease; }
 .cached-list {
-  display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto;
   padding: 6px; border-radius: var(--radius-sm); background: var(--bg-surface-1); border: 1px solid var(--border-subtle);
 }
 .cached-item {
@@ -1172,7 +1173,7 @@ body {
 .context-sep { height: 1px; background: var(--border-subtle); margin: 4px 0; }
 .context-item.warn { color: #fbbf24; }
 .context-item.danger { color: #f87171; }
-.drive-list { display: flex; flex-direction: column; gap: 7px; max-height: 200px; overflow-y: auto; }
+.drive-list { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; }
 .drive-card {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 12px; border-radius: var(--radius-md);
@@ -1206,10 +1207,10 @@ body {
   font-size: 11.5px; color: var(--text-secondary); line-height: 1.45;
 }
 .essentials-search-input {
-  width: 100%; height: 29px; padding: 0 9px; margin-bottom: 5px;
+  width: 100%; height: 34px; padding: 0 11px; margin-bottom: 5px;
   border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
   background: var(--bg-surface-2); color: var(--text-primary);
-  font-size: 11.5px; outline: none; font-family: inherit;
+  font-size: 12.5px; outline: none; font-family: inherit;
 }
 .essentials-search-input:focus { border-color: var(--primary); }
 .form-field { display: flex; flex-direction: column; gap: 5px; }
@@ -1490,29 +1491,29 @@ body {
 }
 
 .profile-preview-box {
-  margin: 6px 0 10px;
-  padding: 8px 10px;
-  border-radius: 9px;
+  margin: 4px 0 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
   background: var(--bg-surface-2);
   border: 1px solid var(--border-subtle);
 }
 .profile-preview-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-secondary);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .profile-preview-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  max-height: 92px;
+  gap: 6px;
+  max-height: 185px;
   overflow-y: auto;
 }
 .profile-preview-chip {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
-  padding: 2px 7px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: var(--bg-surface-3);
   border: 1px solid var(--border-subtle);
