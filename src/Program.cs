@@ -9,6 +9,8 @@ using Microsoft.Web.WebView2.Core;
 
 [assembly: AssemblyTitle("qInstall")]
 [assembly: AssemblyProduct("qInstall")]
+[assembly: AssemblyCompany("Juan Medina (Jmfu07)")]
+[assembly: AssemblyCopyright("Copyright (C) 2026 Juan Medina (Jmfu07) - GNU GPLv3")]
 [assembly: AssemblyVersion("1.1.2.0")]
 [assembly: AssemblyFileVersion("1.1.2.0")]
 

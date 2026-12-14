@@ -33,7 +33,7 @@ $stage = Join-Path $env:TEMP "qinstall_rel_$ver"
 $app = Join-Path $stage 'qInstall'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Path (Join-Path $app 'local') -Force | Out-Null
-foreach ($f in 'Qinstall.exe','apps.json','README.md') { Copy-Item $f $app -Force }
+foreach ($f in 'Qinstall.exe','apps.json','README.md','LICENSE') { Copy-Item $f $app -Force }
 foreach ($d in 'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','WebView2Loader.dll') { Copy-Item "lib\webview2\$d" $app -Force }
 Copy-Item ui (Join-Path $app 'ui') -Recurse -Force
 Copy-Item office (Join-Path $app 'office') -Recurse -Force

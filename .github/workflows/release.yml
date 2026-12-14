@@ -44,6 +44,7 @@ jobs:
           Copy-Item "lib\webview2\WebView2Loader.dll" $appDir -Force
           Copy-Item "apps.json" $appDir -Force
           Copy-Item "README.md" $appDir -Force
+          Copy-Item "LICENSE" $appDir -Force
           Copy-Item "ui" (Join-Path $appDir "ui") -Recurse -Force
           Copy-Item "office" (Join-Path $appDir "office") -Recurse -Force
 

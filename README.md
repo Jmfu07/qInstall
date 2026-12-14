@@ -14,6 +14,7 @@
     <img src="https://img.shields.io/badge/Modo-100%25%20Portable%20USB%20%7C%20SD%20%7C%20SSD%20Ext-8B5CF6?style=for-the-badge" alt="100% Portable USB SD SSD Externo" />
     <img src="https://img.shields.io/badge/Cat%C3%A1logo-151%20Apps%20%C2%B7%2015%20Categor%C3%ADas-10B981?style=for-the-badge" alt="151 Apps" />
     <img src="https://img.shields.io/badge/Motor-.NET%204.8%20%2B%20WebView2-06B6D4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 4.8 + WebView2" />
+    <img src="https://img.shields.io/badge/Licencia-GNU%20GPLv3-F59E0B?style=for-the-badge&logo=gnu&logoColor=white" alt="Licencia GNU GPLv3" />
   </p>
 
   <p>
@@ -173,3 +174,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ".\release.ps1" -Tag v1.1.2
 ```
 
 </details>
+
+---
+
+## 📄 Licencia
+
+Este proyecto está protegido bajo la licencia **[GNU General Public License v3.0 (GPLv3)](LICENSE)**.
+
+- **Autor:** Juan Medina (`Jmfu07`) · Copyright © 2026
+- Puedes usar, estudiar y compartir `qInstall` libremente.
+- **No está permitido apropiarse del código, redistribuirlo en versión cerrada ni vender copias sin liberar el código fuente bajo la misma licencia GPLv3 y conservar los avisos originales de autoría y copyright.**
+
