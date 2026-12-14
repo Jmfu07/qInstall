@@ -196,10 +196,23 @@ if (!customProfiles || typeof customProfiles !== 'object' || Array.isArray(custo
   customProfiles = {};
 }
 
+const RESERVED_PROFILE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function isSafeProfileKey(key) {
+  const clean = String(key || '').trim();
+  return clean.length > 0 && !RESERVED_PROFILE_KEYS.has(clean);
+}
+
 function normalizeActiveProfile() {
-  if (ESSENTIAL_PRESETS[currentPresetName]) {
+  if (Object.prototype.hasOwnProperty.call(ESSENTIAL_PRESETS, currentPresetName)) {
     currentEssentialApps = [...ESSENTIAL_PRESETS[currentPresetName]];
-  } else if (customProfiles && Array.isArray(customProfiles[currentPresetName]) && customProfiles[currentPresetName].length > 0) {
+  } else if (
+    customProfiles &&
+    isSafeProfileKey(currentPresetName) &&
+    Object.prototype.hasOwnProperty.call(customProfiles, currentPresetName) &&
+    Array.isArray(customProfiles[currentPresetName]) &&
+    customProfiles[currentPresetName].length > 0
+  ) {
     currentEssentialApps = [...customProfiles[currentPresetName]];
   } else {
     currentPresetName = 'standard';
@@ -745,6 +758,7 @@ function applyCategoryLayout(layout) {
 
 function setCategoryLayout(layout) {
   applyCategoryLayout(layout);
+  persistPortableProfiles();
   showToast(layout === 'topbar' ? 'Categorías en barra superior (1 fila).' : 'Categorías en barra lateral izquierda.', 'info');
 }
 
@@ -837,6 +851,7 @@ function renderAllViews() {
 
 function renderCardsView(filtered) {
   const grid = document.getElementById('appGrid');
+  if (!grid) return;
   const groups = new Map();
 
   for (const app of filtered) {
@@ -982,7 +997,7 @@ function renderTableView(items) {
         <td>
           <span class="table-cat-badge">
             <i data-lucide="${catIcon}" style="width:12px;height:12px;"></i>
-            <span>${escapeHtml(app.category || 'Otros')}</span>
+            <span>${escapeHtml(getCategoryDisplayName(app.category || 'Otros'))}</span>
           </span>
         </td>
         <td class="table-mono">${cacheCol}</td>
@@ -1037,7 +1052,11 @@ function toggleAppSelection(key, isOnlineSearch) {
       if (found) state.selectedOnlineMap.set(key, found);
     }
   }
-  syncSelectionVisuals();
+  if (state.showSelectedOnly) {
+    renderAllViews();
+  } else {
+    syncSelectionVisuals();
+  }
   updateCounter();
 }
 
@@ -1257,7 +1276,7 @@ function handleImportProfilesFile(ev) {
       let imported = 0;
       for (const [k, v] of Object.entries(incoming)) {
         const name = String(k || '').trim();
-        if (!name || !Array.isArray(v)) continue;
+        if (!isSafeProfileKey(name) || Object.prototype.hasOwnProperty.call(ESSENTIAL_PRESETS, name) || !Array.isArray(v)) continue;
         const clean = v.map(x => String(x || '').trim()).filter(Boolean);
         if (clean.length > 0) {
           customProfiles[name] = clean;
@@ -1282,7 +1301,7 @@ function handleImportProfilesFile(ev) {
 function renderCustomProfiles() {
   const wrap = document.getElementById('customProfilesList');
   if (!wrap) return;
-  const names = Object.keys(customProfiles || {});
+  const names = Object.keys(customProfiles || {}).filter(isSafeProfileKey);
   if (names.length === 0) {
     wrap.innerHTML = '<span class="custom-profiles-empty">Marca tus apps en el catálogo, pon un nombre y pulsa + Crear (luego puedes Exportar).</span>';
     return;
@@ -1301,8 +1320,8 @@ function renderCustomProfiles() {
 function saveSelectionAsNamedProfile() {
   const inp = document.getElementById('newProfileNameInput');
   const rawName = inp ? inp.value.trim() : '';
-  if (!rawName) {
-    showToast('Escribe un nombre para el perfil (ej. "PC Cliente").', 'warn');
+  if (!rawName || !isSafeProfileKey(rawName) || Object.prototype.hasOwnProperty.call(ESSENTIAL_PRESETS, rawName)) {
+    showToast('Escribe un nombre válido para el perfil (ej. "PC Cliente").', 'warn');
     if (inp) inp.focus();
     return;
   }
@@ -1866,14 +1885,21 @@ function persistPortableProfiles() {
     silent: document.getElementById('chkSilent').checked,
     upgrade: document.getElementById('chkUpgrade').checked,
     theme: state.themeMode,
-    viewMode: state.viewMode
+    viewMode: state.viewMode,
+    catLayout: state.catLayout
   });
 }
 
 function applyPortableProfiles(p) {
   if (!p) return;
   if (p.customProfiles && typeof p.customProfiles === 'object' && !Array.isArray(p.customProfiles)) {
-    customProfiles = { ...p.customProfiles };
+    const clean = {};
+    for (const [k, v] of Object.entries(p.customProfiles)) {
+      if (isSafeProfileKey(k) && !Object.prototype.hasOwnProperty.call(ESSENTIAL_PRESETS, k) && Array.isArray(v)) {
+        clean[k] = v;
+      }
+    }
+    customProfiles = clean;
     localStorage.setItem('qinstall_custom_profiles', JSON.stringify(customProfiles));
   }
   if (p.activePreset) {
@@ -1891,8 +1917,11 @@ function applyPortableProfiles(p) {
     localStorage.setItem('qinstall_theme', p.theme);
     applyTheme(p.theme);
   }
+  if (p.catLayout === 'sidebar' || p.catLayout === 'topbar') {
+    applyCategoryLayout(p.catLayout);
+  }
   if (p.viewMode) {
-    switchView(p.viewMode === 'table' ? 'table' : 'cards', false);
+    switchView('table', false);
   }
 }
 
@@ -2318,6 +2347,22 @@ function updateAllOutdatedUsb() {
   postToHost({ action: 'replaceOutdated', keys });
 }
 
+let pendingOutdatedModalKeys = [];
+
+function executePurgeOutdatedModal() {
+  const keys = [...pendingOutdatedModalKeys];
+  pendingOutdatedModalKeys = [];
+  closeDialogModal();
+  if (keys.length > 0) postToHost({ action: 'purgeOutdated', keys });
+}
+
+function executeReplaceOutdatedModal() {
+  const keys = [...pendingOutdatedModalKeys];
+  pendingOutdatedModalKeys = [];
+  closeDialogModal();
+  if (keys.length > 0) postToHost({ action: 'replaceOutdated', keys });
+}
+
 function showOutdatedModal(items, isMandatoryBlock, silent, upgrade) {
   if (!items || items.length === 0) return;
   const rows = items.map(it =>
@@ -2331,7 +2376,7 @@ function showOutdatedModal(items, isMandatoryBlock, silent, upgrade) {
     </div>`
   ).join('');
 
-  const keys = items.map(it => it.key);
+  pendingOutdatedModalKeys = items.map(it => it.key);
   const count = items.length;
   const title = isMandatoryBlock
     ? `Instaladores del pendrive desactualizados (${count})`
@@ -2340,11 +2385,11 @@ function showOutdatedModal(items, isMandatoryBlock, silent, upgrade) {
     ? 'Para evitar errores de instalación, <b>reemplaza primero</b> estos ejecutables antiguos de tu pendrive antes de continuar:'
     : 'Se encontraron versiones más recientes para estos ejecutables guardados en tu pendrive. Puedes reemplazar todos automáticamente en 1 clic:';
 
-  const purgeOnlyBtn = `<button class="btn-header" onclick="closeDialogModal(); postToHost({ action: 'purgeOutdated', keys: ${escapeHtml(JSON.stringify(keys))} })">Solo purgar</button>`;
+  const purgeOnlyBtn = `<button class="btn-header" onclick="executePurgeOutdatedModal()">Solo purgar</button>`;
 
   const actionBtn = isMandatoryBlock
     ? `<button class="btn-install" style="height:36px;padding:0 18px;font-size:12.5px;" onclick="confirmMandatoryReplace(${!!silent}, ${!!upgrade})">Actualizar USB e instalar</button>`
-    : `<button class="btn-offline-dl" style="height:36px;padding:0 18px;font-size:12.5px;" onclick="closeDialogModal(); postToHost({ action: 'replaceOutdated', keys: ${escapeHtml(JSON.stringify(keys))} })">Actualizar todos (${count})</button>`;
+    : `<button class="btn-offline-dl" style="height:36px;padding:0 18px;font-size:12.5px;" onclick="executeReplaceOutdatedModal()">Actualizar todos (${count})</button>`;
 
   openDialogModal(
     title,

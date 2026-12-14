@@ -222,7 +222,7 @@ if ($rawEncInOnclick.Count -gt 0) {
 # 7. Check inline HTML handlers exist in app.js
 $definedFns = [regex]::Matches($appJs, 'function\s+([A-Za-z0-9_]+)\s*\(') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
 $jsIgnore = @('if','for','while','switch','return','event','decodeURIComponent','encodeURIComponent','encodeJsArg')
-$htmlHandlers = [regex]::Matches($indexHtml, 'on(?:click|change|input|contextmenu)="([^"]+)"') | ForEach-Object {
+$htmlHandlers = [regex]::Matches($indexHtml, 'on(?:click|change|input|contextmenu|mouseenter|mouseleave)="([^"]+)"') | ForEach-Object {
   $expr = $_.Groups[1].Value
   [regex]::Matches($expr, '(?<!\.)\b([A-Za-z_][A-Za-z0-9_]*)\s*\(') | ForEach-Object { $_.Groups[1].Value }
 } | Where-Object { $_ -notin $jsIgnore } | Sort-Object -Unique

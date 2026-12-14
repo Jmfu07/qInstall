@@ -33,8 +33,15 @@ namespace Qinstall
             CleanupOldSelfUpdateBinary();
             ScheduleUpdateConfirmation();
 
-            // Habilitar TLS 1.2 y conexiones paralelas rapidas para descargas HTTPS modernas en .NET Framework 4.8
-            ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls;
+            // Habilitar exclusivamente TLS 1.3 y TLS 1.2 (descartando TLS 1.0/1.1 inseguros) en .NET Framework 4.8
+            try
+            {
+                ServicePointManager.SecurityProtocol = (SecurityProtocolType)12288 | (SecurityProtocolType)3072;
+            }
+            catch
+            {
+                ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
+            }
             ServicePointManager.DefaultConnectionLimit = 32;
             ServicePointManager.Expect100Continue = false;
 
@@ -75,6 +82,18 @@ namespace Qinstall
                         }
                     }
                     catch { }
+                    finally
+                    {
+                        try
+                        {
+                            if (_updateConfirmTimer != null)
+                            {
+                                _updateConfirmTimer.Dispose();
+                                _updateConfirmTimer = null;
+                            }
+                        }
+                        catch { }
+                    }
                 }, null, 6000, System.Threading.Timeout.Infinite);
             }
             catch { }

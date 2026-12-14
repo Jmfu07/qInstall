@@ -441,6 +441,21 @@ namespace Qinstall
                     uiDir,
                     CoreWebView2HostResourceAccessKind.Allow);
 
+                core.NavigationStarting += delegate(object ns, CoreWebView2NavigationStartingEventArgs ne)
+                {
+                    string uri = ne != null ? (ne.Uri ?? string.Empty) : string.Empty;
+                    bool allowed = uri.StartsWith("https://qinstall.local/", StringComparison.OrdinalIgnoreCase) ||
+                                   uri.StartsWith("blob:https://qinstall.local/", StringComparison.OrdinalIgnoreCase);
+                    if (!allowed)
+                    {
+                        ne.Cancel = true;
+                    }
+                };
+                core.NewWindowRequested += delegate(object nw, CoreWebView2NewWindowRequestedEventArgs nwe)
+                {
+                    if (nwe != null) nwe.Handled = true;
+                };
+
                 core.WebMessageReceived += Core_WebMessageReceived;
                 core.Navigate("https://qinstall.local/index.html");
             }
@@ -464,6 +479,11 @@ namespace Qinstall
         {
             try
             {
+                string srcUri = e != null ? (e.Source ?? string.Empty) : string.Empty;
+                if (!srcUri.StartsWith("https://qinstall.local/", StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
                 string raw = e.WebMessageAsJson;
                 Dictionary<string, object> msg = _json.Deserialize<Dictionary<string, object>>(raw);
                 if (msg == null) return;
@@ -1872,6 +1892,7 @@ namespace Qinstall
                 data["upgrade"] = GetBool(msg, "upgrade", true);
                 data["theme"] = GetStr(msg, "theme");
                 data["viewMode"] = GetStr(msg, "viewMode");
+                data["catLayout"] = GetStr(msg, "catLayout");
                 if (msg != null && msg.ContainsKey("customProfiles"))
                 {
                     Dictionary<string, object> rawMap = msg["customProfiles"] as Dictionary<string, object>;
@@ -2009,13 +2030,14 @@ namespace Qinstall
                 {
                     return true;
                 }
-                // Instalacion de Linux (ext/btrfs montado en Windows o raiz Linux)
+                // Instalacion de Linux (ext/btrfs montado en Windows, raiz Linux o particion /boot dedicada)
                 bool hasEtc = Directory.Exists(Path.Combine(root, "etc"));
                 bool hasUsr = Directory.Exists(Path.Combine(root, "usr"));
                 bool hasBin = Directory.Exists(Path.Combine(root, "bin"));
                 bool hasVar = Directory.Exists(Path.Combine(root, "var"));
                 bool hasGrub = Directory.Exists(Path.Combine(root, "boot", "grub")) || Directory.Exists(Path.Combine(root, "boot", "grub2"));
-                if (hasEtc && (hasUsr || (hasBin && hasVar) || hasGrub))
+                bool hasStandaloneBoot = File.Exists(Path.Combine(root, "grub", "grub.cfg")) || File.Exists(Path.Combine(root, "grub2", "grub.cfg"));
+                if ((hasEtc && (hasUsr || (hasBin && hasVar) || hasGrub)) || hasStandaloneBoot)
                 {
                     return true;
                 }
@@ -2083,34 +2105,38 @@ namespace Qinstall
                 DriveInfo[] drives = DriveInfo.GetDrives();
                 for (int i = 0; i < drives.Length; i++)
                 {
-                    DriveInfo d = drives[i];
-                    string driveKind;
-                    bool isExt;
-                    string rejectReason;
-                    if (!ValidatePortableTargetDrive(d, out driveKind, out isExt, out rejectReason)) continue;
-
-                    bool isCurrent = string.Equals(d.RootDirectory.FullName, currentRoot, StringComparison.OrdinalIgnoreCase);
-                    bool isUsb = d.DriveType == DriveType.Removable;
-                    bool meetsMin = d.TotalSize >= InstallerEngine.MinPortableDriveBytes && d.AvailableFreeSpace >= InstallerEngine.MinPortableDriveBytes;
-                    bool meetsRecommended = d.TotalSize >= InstallerEngine.RecommendedPortableDriveBytes && d.AvailableFreeSpace >= InstallerEngine.RecommendedPortableDriveBytes;
-                    string defaultLabel = driveKind == "TARJETA SD" ? "Memoria SD" : (isUsb ? "Pendrive USB" : "Disco / SSD externo");
-                    string label = string.IsNullOrWhiteSpace(d.VolumeLabel) ? defaultLabel : d.VolumeLabel;
-                    string defaultDest = Path.Combine(d.RootDirectory.FullName, "Qinstall");
-
-                    list.Add(new Dictionary<string, object>
+                    try
                     {
-                        { "root", d.RootDirectory.FullName },
-                        { "letter", d.Name.TrimEnd('\\') },
-                        { "label", label },
-                        { "isUsb", isUsb },
-                        { "driveKind", driveKind },
-                        { "isCurrent", isCurrent },
-                        { "meetsMin", meetsMin },
-                        { "meetsRecommended", meetsRecommended },
-                        { "freeBytes", d.AvailableFreeSpace },
-                        { "totalBytes", d.TotalSize },
-                        { "suggestedPath", defaultDest }
-                    });
+                        DriveInfo d = drives[i];
+                        string driveKind;
+                        bool isExt;
+                        string rejectReason;
+                        if (!ValidatePortableTargetDrive(d, out driveKind, out isExt, out rejectReason)) continue;
+
+                        bool isCurrent = string.Equals(d.RootDirectory.FullName, currentRoot, StringComparison.OrdinalIgnoreCase);
+                        bool isUsb = d.DriveType == DriveType.Removable;
+                        bool meetsMin = d.TotalSize >= InstallerEngine.MinPortableDriveBytes && d.AvailableFreeSpace >= InstallerEngine.MinPortableDriveBytes;
+                        bool meetsRecommended = d.TotalSize >= InstallerEngine.RecommendedPortableDriveBytes && d.AvailableFreeSpace >= InstallerEngine.RecommendedPortableDriveBytes;
+                        string defaultLabel = driveKind == "TARJETA SD" ? "Memoria SD" : (isUsb ? "Pendrive USB" : "Disco / SSD externo");
+                        string label = string.IsNullOrWhiteSpace(d.VolumeLabel) ? defaultLabel : d.VolumeLabel;
+                        string defaultDest = Path.Combine(d.RootDirectory.FullName, "Qinstall");
+
+                        list.Add(new Dictionary<string, object>
+                        {
+                            { "root", d.RootDirectory.FullName },
+                            { "letter", d.Name.TrimEnd('\\') },
+                            { "label", label },
+                            { "isUsb", isUsb },
+                            { "driveKind", driveKind },
+                            { "isCurrent", isCurrent },
+                            { "meetsMin", meetsMin },
+                            { "meetsRecommended", meetsRecommended },
+                            { "freeBytes", d.AvailableFreeSpace },
+                            { "totalBytes", d.TotalSize },
+                            { "suggestedPath", defaultDest }
+                        });
+                    }
+                    catch { }
                 }
             }
             catch { }
@@ -2148,24 +2174,30 @@ namespace Qinstall
                         try
                         {
                             string root = Path.GetPathRoot(chosen);
-                            if (!string.IsNullOrEmpty(root))
+                            if (string.IsNullOrEmpty(root) || root.StartsWith("\\\\", StringComparison.Ordinal))
                             {
-                                DriveInfo pickedDrive = new DriveInfo(root);
-                                string kind;
-                                bool isExt;
-                                string rejectReason;
-                                if (!ValidatePortableTargetDrive(pickedDrive, out kind, out isExt, out rejectReason))
-                                {
-                                    PostToast(rejectReason, "warn");
-                                    return;
-                                }
-                                if (string.Equals(chosen.TrimEnd('\\') + "\\", root, StringComparison.OrdinalIgnoreCase))
-                                {
-                                    chosen = Path.Combine(root, "Qinstall");
-                                }
+                                PostToast("Las rutas de red (UNC) no estan permitidas. Selecciona un pendrive USB, memoria SD o disco/SSD externo.", "warn");
+                                return;
+                            }
+                            DriveInfo pickedDrive = new DriveInfo(root);
+                            string kind;
+                            bool isExt;
+                            string rejectReason;
+                            if (!ValidatePortableTargetDrive(pickedDrive, out kind, out isExt, out rejectReason))
+                            {
+                                PostToast(rejectReason, "warn");
+                                return;
+                            }
+                            if (string.Equals(chosen.TrimEnd('\\') + "\\", root, StringComparison.OrdinalIgnoreCase))
+                            {
+                                chosen = Path.Combine(root, "Qinstall");
                             }
                         }
-                        catch { }
+                        catch (Exception ex)
+                        {
+                            PostToast("No se pudo validar la unidad seleccionada: " + ex.Message, "warn");
+                            return;
+                        }
 
                         PostMessage(new Dictionary<string, object>
                         {
@@ -2214,54 +2246,73 @@ namespace Qinstall
                 return;
             }
 
-            // Validar unidad extraible (pendrive USB, memoria SD, disco/SSD externo) sin Windows ni Linux y minimo 2 GB
+            // Validar unidad extraible (pendrive USB, memoria SD, disco/SSD externo) sin Windows ni Linux y minimo 2 GB (fail-closed)
             try
             {
                 string destRoot = Path.GetPathRoot(destDir);
-                if (!string.IsNullOrEmpty(destRoot))
+                if (string.IsNullOrEmpty(destRoot) || destRoot.StartsWith("\\\\", StringComparison.Ordinal))
                 {
-                    DriveInfo destDrive = new DriveInfo(destRoot);
-                    string kind;
-                    bool isExt;
-                    string rejectReason;
-                    if (!ValidatePortableTargetDrive(destDrive, out kind, out isExt, out rejectReason))
+                    PostMessage(new Dictionary<string, object>
                     {
-                        PostMessage(new Dictionary<string, object>
-                        {
-                            { "type", "exportDone" },
-                            { "success", false },
-                            { "path", destDir },
-                            { "message", rejectReason }
-                        });
-                        return;
-                    }
-                    if (destDrive.TotalSize < InstallerEngine.MinPortableDriveBytes)
+                        { "type", "exportDone" },
+                        { "success", false },
+                        { "path", destDir },
+                        { "message", "Ruta no permitida: selecciona un pendrive USB, memoria SD o disco/SSD externo conectado localmente." }
+                    });
+                    return;
+                }
+
+                DriveInfo destDrive = new DriveInfo(destRoot);
+                string kind;
+                bool isExt;
+                string rejectReason;
+                if (!ValidatePortableTargetDrive(destDrive, out kind, out isExt, out rejectReason))
+                {
+                    PostMessage(new Dictionary<string, object>
                     {
-                        double totalGb = destDrive.TotalSize / (1024.0 * 1024.0 * 1024.0);
-                        PostMessage(new Dictionary<string, object>
-                        {
-                            { "type", "exportDone" },
-                            { "success", false },
-                            { "path", destDir },
-                            { "message", string.Format("Unidad no permitida: esta unidad tiene {0:0.1} GB y qInstall requiere un minimo obligatorio de 2 GB (4 GB recomendados).", totalGb) }
-                        });
-                        return;
-                    }
-                    if (destDrive.AvailableFreeSpace < InstallerEngine.MinPortableDriveBytes)
+                        { "type", "exportDone" },
+                        { "success", false },
+                        { "path", destDir },
+                        { "message", rejectReason }
+                    });
+                    return;
+                }
+                if (destDrive.TotalSize < InstallerEngine.MinPortableDriveBytes)
+                {
+                    double totalGb = destDrive.TotalSize / (1024.0 * 1024.0 * 1024.0);
+                    PostMessage(new Dictionary<string, object>
                     {
-                        double freeGb = destDrive.AvailableFreeSpace / (1024.0 * 1024.0 * 1024.0);
-                        PostMessage(new Dictionary<string, object>
-                        {
-                            { "type", "exportDone" },
-                            { "success", false },
-                            { "path", destDir },
-                            { "message", string.Format("Espacio libre insuficiente ({0:0.2} GB libres). Se requieren al menos 2 GB libres (4 GB recomendados) para instalar qInstall en esta unidad.", freeGb) }
-                        });
-                        return;
-                    }
+                        { "type", "exportDone" },
+                        { "success", false },
+                        { "path", destDir },
+                        { "message", string.Format("Unidad no permitida: esta unidad tiene {0:0.1} GB y qInstall requiere un minimo obligatorio de 2 GB (4 GB recomendados).", totalGb) }
+                    });
+                    return;
+                }
+                if (destDrive.AvailableFreeSpace < InstallerEngine.MinPortableDriveBytes)
+                {
+                    double freeGb = destDrive.AvailableFreeSpace / (1024.0 * 1024.0 * 1024.0);
+                    PostMessage(new Dictionary<string, object>
+                    {
+                        { "type", "exportDone" },
+                        { "success", false },
+                        { "path", destDir },
+                        { "message", string.Format("Espacio libre insuficiente ({0:0.2} GB libres). Se requieren al menos 2 GB libres (4 GB recomendados) para instalar qInstall en esta unidad.", freeGb) }
+                    });
+                    return;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                PostMessage(new Dictionary<string, object>
+                {
+                    { "type", "exportDone" },
+                    { "success", false },
+                    { "path", destDir },
+                    { "message", "No se pudo validar la unidad destino: " + ex.Message }
+                });
+                return;
+            }
 
             _isBusy = true;
             int filesCopied = 0;
@@ -2405,9 +2456,16 @@ namespace Qinstall
         {
             try
             {
-                if (!string.IsNullOrWhiteSpace(path) && Directory.Exists(path))
+                if (!string.IsNullOrWhiteSpace(path))
                 {
-                    Process.Start("explorer.exe", "\"" + path + "\"");
+                    string clean = Path.GetFullPath(path).TrimEnd('\\');
+                    bool isDriveRoot = clean.Length == 2 && clean[1] == ':';
+                    string checkPath = isDriveRoot ? (clean + "\\") : clean;
+                    string explorerArg = isDriveRoot ? (clean + "\\\\") : clean;
+                    if (Directory.Exists(checkPath))
+                    {
+                        Process.Start("explorer.exe", "\"" + explorerArg + "\"");
+                    }
                 }
             }
             catch (Exception ex)
@@ -2420,7 +2478,7 @@ namespace Qinstall
         {
             try
             {
-                string dir = AppCatalog.GetLocalInstallersDirectory();
+                string dir = Path.GetFullPath(AppCatalog.GetLocalInstallersDirectory()).TrimEnd('\\');
                 Directory.CreateDirectory(dir);
                 Process.Start("explorer.exe", "\"" + dir + "\"");
             }

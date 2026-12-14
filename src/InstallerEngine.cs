@@ -39,6 +39,7 @@ namespace Qinstall
         public string TagName { get; set; }
         public string DownloadUrl { get; set; }
         public string ShaUrl { get; set; }
+        public bool ShaRequired { get; set; }
         public string ReleaseUrl { get; set; }
         public string Notes { get; set; }
     }
@@ -1452,6 +1453,31 @@ namespace Qinstall
             if (appId == "opencode_cli" && NameEqualsOrPrefix(normName, "OpenCode CLI")) return 95;
             if (appId == "gemini" && (NameEqualsOrPrefix(normName, "Google Gemini") || NameEqualsOrPrefix(normName, "Gemini")) && normName.IndexOf("CLI", StringComparison.OrdinalIgnoreCase) < 0) return 95;
             if (appId == "gemini_cli" && (NameEqualsOrPrefix(normName, "Gemini API CLI") || NameEqualsOrPrefix(normName, "Gemini CLI"))) return 95;
+            if (appId == "malwarebytes")
+            {
+                if (normName.IndexOf("AdwCleaner", StringComparison.OrdinalIgnoreCase) >= 0 || normName.IndexOf("Privacy", StringComparison.OrdinalIgnoreCase) >= 0) return 0;
+                if (NameEqualsOrPrefix(normName, "Malwarebytes")) return 95;
+            }
+            if (appId == "adwcleaner" && (normName.IndexOf("AdwCleaner", StringComparison.OrdinalIgnoreCase) >= 0 || normId.IndexOf("AdwCleaner", StringComparison.OrdinalIgnoreCase) >= 0)) return 95;
+            if (appId == "xbox_app")
+            {
+                if (normId.IndexOf("Microsoft.GamingApp", StringComparison.OrdinalIgnoreCase) >= 0 || normId.IndexOf("9MV0B5HZVK9Z", StringComparison.OrdinalIgnoreCase) >= 0) return 98;
+                if (string.Equals(normName, "Xbox", StringComparison.OrdinalIgnoreCase)) return 95;
+                return 0;
+            }
+            if (appId == "xbox_gamebar")
+            {
+                if (normId.IndexOf("Microsoft.XboxGamingOverlay", StringComparison.OrdinalIgnoreCase) >= 0 || normId.IndexOf("9NZKPSTSNW4P", StringComparison.OrdinalIgnoreCase) >= 0) return 98;
+                if (NameEqualsOrPrefix(normName, "Xbox Game Bar") || string.Equals(normName, "Game Bar", StringComparison.OrdinalIgnoreCase)) return 95;
+                return 0;
+            }
+            if (appId == "gaming_services")
+            {
+                if (normId.IndexOf("Microsoft.GamingServices", StringComparison.OrdinalIgnoreCase) >= 0 || normId.IndexOf("9MWPM2CQNLHN", StringComparison.OrdinalIgnoreCase) >= 0) return 98;
+                if (NameEqualsOrPrefix(normName, "Gaming Services")) return 95;
+                return 0;
+            }
+            if (appId == "cloudflare_warp" && (NameEqualsOrPrefix(normName, "Cloudflare WARP") || NameEqualsOrPrefix(normName, "Cloudflare One Client"))) return 95;
 
             // Coincidencia segura por nombre base (sin colisionar Desktop vs CLI)
             string cleanAppName = appName;
@@ -1677,7 +1703,7 @@ namespace Qinstall
                 return await InstallAppAsync(app, silent, true);
             }
 
-            string targetId = app.Target.Trim();
+            string targetId = app.Target.Replace("\"", string.Empty).Trim();
             if (string.Equals(targetId, "Microsoft.EdgeWebView2Runtime", StringComparison.OrdinalIgnoreCase))
             {
                 EmitLog("[!] Omitiendo actualizacion en caliente de WebView2 Runtime porque qInstall lo esta usando actualmente.");
@@ -2323,10 +2349,11 @@ namespace Qinstall
                     }
 
                     // Respaldo universal: winget download oficial
+                    string safeTargetId = app.Target.Replace("\"", string.Empty).Trim();
                     string extraMsStore = pkgSource == "msstore" ? " --skip-microsoft-store-package-license" : string.Empty;
                     string args = string.Format(
                         "download --id \"{0}\" --exact --source {1} -d \"{2}\" --accept-package-agreements --accept-source-agreements --skip-dependencies{3} --disable-interactivity",
-                        app.Target.Trim(),
+                        safeTargetId,
                         pkgSource,
                         cacheDir,
                         extraMsStore);
@@ -3103,7 +3130,10 @@ namespace Qinstall
                                 info.DownloadUrl = !string.IsNullOrEmpty(zipUrl)
                                     ? zipUrl
                                     : string.Format("https://github.com/{0}/releases/download/{1}/qInstall-{1}-win-x64-portable.zip", GithubRepoSlug, tag);
-                                info.ShaUrl = shaUrl;
+                                info.ShaUrl = !string.IsNullOrEmpty(shaUrl)
+                                    ? shaUrl
+                                    : string.Format("https://github.com/{0}/releases/download/{1}/SHA256SUMS.txt", GithubRepoSlug, tag);
+                                info.ShaRequired = !string.IsNullOrEmpty(shaUrl);
                                 info.Available = IsVersionOlder(CurrentAppVersion, cleanLatest);
                                 return info;
                             }
@@ -3125,6 +3155,8 @@ namespace Qinstall
                                 info.LatestVersion = cleanLatest;
                                 info.ReleaseUrl = finalUrl;
                                 info.DownloadUrl = string.Format("https://github.com/{0}/releases/download/{1}/qInstall-{1}-win-x64-portable.zip", GithubRepoSlug, tag);
+                                info.ShaUrl = string.Format("https://github.com/{0}/releases/download/{1}/SHA256SUMS.txt", GithubRepoSlug, tag);
+                                info.ShaRequired = false;
                                 info.Available = IsVersionOlder(CurrentAppVersion, cleanLatest);
                             }
                         }
@@ -3136,6 +3168,60 @@ namespace Qinstall
 
                 return info;
             });
+        }
+
+        private static bool IsTrustedGithubReleaseUrl(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url)) return false;
+            try
+            {
+                Uri u = new Uri(url.Trim());
+                if (!string.Equals(u.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) return false;
+                string host = (u.Host ?? string.Empty).ToLowerInvariant();
+                if (host == "github.com")
+                {
+                    return u.AbsolutePath.StartsWith("/" + GithubRepoSlug + "/", StringComparison.OrdinalIgnoreCase);
+                }
+                return host == "objects.githubusercontent.com" ||
+                       host == "release-assets.githubusercontent.com" ||
+                       host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static void ExtractZipSafely(string zipPath, string destinationDir)
+        {
+            string fullRoot = Path.GetFullPath(destinationDir);
+            if (!fullRoot.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal))
+            {
+                fullRoot += Path.DirectorySeparatorChar;
+            }
+            Directory.CreateDirectory(fullRoot);
+
+            using (ZipArchive archive = ZipFile.OpenRead(zipPath))
+            {
+                for (int i = 0; i < archive.Entries.Count; i++)
+                {
+                    ZipArchiveEntry entry = archive.Entries[i];
+                    if (string.IsNullOrEmpty(entry.FullName)) continue;
+                    string combined = Path.GetFullPath(Path.Combine(fullRoot, entry.FullName));
+                    if (!combined.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidOperationException("Entrada ZIP bloqueada por intento de escritura fuera de carpeta destino (Zip Slip): " + entry.FullName);
+                    }
+                    if (string.IsNullOrEmpty(entry.Name))
+                    {
+                        Directory.CreateDirectory(combined);
+                        continue;
+                    }
+                    string parent = Path.GetDirectoryName(combined);
+                    if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+                    entry.ExtractToFile(combined, true);
+                }
+            }
         }
 
         public static string UpdatePendingMarkerPath()
@@ -3206,6 +3292,11 @@ namespace Qinstall
                 EmitLog("[X] No se encontro la URL del paquete de actualizacion de qInstall.");
                 return false;
             }
+            if (!IsTrustedGithubReleaseUrl(info.DownloadUrl))
+            {
+                EmitLog("[X] URL de actualizacion bloqueada por seguridad (solo se permite HTTPS oficial de GitHub Releases).");
+                return false;
+            }
 
             string stageRoot = Path.Combine(Path.GetTempPath(), "Qinstall_selfupd_" + Guid.NewGuid().ToString("N").Substring(0, 6));
             string zipPath = Path.Combine(stageRoot, "qInstall_update.zip");
@@ -3229,7 +3320,7 @@ namespace Qinstall
                 }
 
                 // Verificar integridad SHA-256 si la release publica SHA256SUMS.txt
-                if (!string.IsNullOrEmpty(info.ShaUrl))
+                if (!string.IsNullOrEmpty(info.ShaUrl) && IsTrustedGithubReleaseUrl(info.ShaUrl))
                 {
                     string sums = FetchHttpStringQuick(info.ShaUrl, 8000);
                     string expected = null;
@@ -3246,7 +3337,15 @@ namespace Qinstall
                             }
                         }
                     }
-                    if (!string.IsNullOrEmpty(expected))
+                    if (string.IsNullOrEmpty(expected))
+                    {
+                        if (info.ShaRequired)
+                        {
+                            EmitLog("[X] No se pudo verificar SHA256SUMS.txt de la release. Actualizacion cancelada por seguridad.");
+                            return false;
+                        }
+                    }
+                    else
                     {
                         string actual;
                         using (System.Security.Cryptography.SHA256 sha = System.Security.Cryptography.SHA256.Create())
@@ -3265,7 +3364,7 @@ namespace Qinstall
 
                 ReportDownloadPct(85, onProgress);
                 EmitLog("[*] Extrayendo y verificando archivos de qInstall " + info.TagName + "...");
-                ZipFile.ExtractToDirectory(zipPath, extractDir);
+                ExtractZipSafely(zipPath, extractDir);
 
                 string payloadRoot = extractDir;
                 string nestedDir = Path.Combine(extractDir, "qInstall");
@@ -3377,6 +3476,21 @@ namespace Qinstall
             }
         }
 
+        private static readonly HashSet<string> RetiredOfficialAppIds = new HashSet<string>(
+            new[]
+            {
+                "antigravity_cli", "antigravity_ide", "aomei_partition", "bcuninstaller", "cherry_studio",
+                "clion", "copilot_cli", "darktable", "datagrip", "devcpp_592", "dotnet6", "dotnet9",
+                "goland", "grammarly", "intellij", "jan_ai", "java11_jdk", "java11_jre", "java17_jre",
+                "java21_jre", "netbeans", "openal", "opencode_cli", "otter_ai", "partboot",
+                "perplexity_comet", "phpstorm", "pycharm", "rider", "rustrover", "scribus", "shotcut",
+                "teamviewer", "testdisk", "trae", "treesize", "utorrent", "vcredist", "vcredist_2005_x64",
+                "vcredist_2005_x86", "vcredist_2008_x64", "vcredist_2008_x86", "vcredist_2010_x64",
+                "vcredist_2010_x86", "vcredist_2012_x64", "vcredist_2012_x86", "vcredist_2013_x64",
+                "vcredist_2013_x86", "vcredist_x86", "vscodium", "webstorm", "xna4"
+            },
+            StringComparer.OrdinalIgnoreCase);
+
         private static void MergeUpdatedCatalogPreservingCustomApps(string newAppsJsonPath, string localAppsJsonPath)
         {
             try
@@ -3401,7 +3515,9 @@ namespace Qinstall
                             for (int i = 0; i < existing.Apps.Count; i++)
                             {
                                 AppItem userApp = existing.Apps[i];
-                                if (userApp != null && !string.IsNullOrEmpty(userApp.Id) && !officialIds.Contains(userApp.Id))
+                                if (userApp != null && !string.IsNullOrEmpty(userApp.Id) &&
+                                    !officialIds.Contains(userApp.Id) &&
+                                    !RetiredOfficialAppIds.Contains(userApp.Id))
                                 {
                                     incoming.Apps.Add(userApp);
                                 }
@@ -3586,7 +3702,32 @@ namespace Qinstall
             if (id == "sdio") return AnyNameStartsWith(installedNames, "Snappy Driver Installer");
             if (id == "msi_afterburner") return AnyNameStartsWith(installedNames, "MSI Afterburner");
             if (id == "intel_dsa") return AnyNameStartsWith(installedNames, "Intel") && AnyNameMatchesAll(installedNames, "Intel", "Driver", "Support");
-            if (id == "malwarebytes") return AnyNameStartsWith(installedNames, "Malwarebytes");
+            if (id == "malwarebytes") return HasBaseAppExcluding(installedNames, "Malwarebytes", "AdwCleaner", "Privacy");
+            if (id == "adwcleaner") return AnyNameStartsWith(installedNames, "Malwarebytes AdwCleaner") || AnyNameEqualsOrPrefix(installedNames, "AdwCleaner");
+            if (id == "bitdefender") return AnyNameStartsWith(installedNames, "Bitdefender Antivirus") || AnyNameStartsWith(installedNames, "Bitdefender Total Security") || AnyNameStartsWith(installedNames, "Bitdefender Internet Security");
+            if (id == "eset_nod32") return AnyNameStartsWith(installedNames, "ESET NOD32") || AnyNameEqualsOrPrefix(installedNames, "ESET Security");
+            if (id == "protonvpn") return AnyNameStartsWith(installedNames, "Proton VPN") || AnyNameStartsWith(installedNames, "ProtonVPN");
+            if (id == "mullvad") return AnyNameStartsWith(installedNames, "Mullvad VPN");
+            if (id == "cloudflare_warp") return AnyNameStartsWith(installedNames, "Cloudflare WARP") || AnyNameStartsWith(installedNames, "Cloudflare One Client");
+            if (id == "wireguard") return AnyNameEqualsOrPrefix(installedNames, "WireGuard");
+            if (id == "tailscale") return AnyNameEqualsOrPrefix(installedNames, "Tailscale");
+            if (id == "nordvpn") return AnyNameStartsWith(installedNames, "NordVPN");
+            if (id == "windscribe") return AnyNameStartsWith(installedNames, "Windscribe");
+            if (id == "vivaldi") return AnyNameEqualsOrPrefix(installedNames, "Vivaldi");
+            if (id == "librewolf") return AnyNameEqualsOrPrefix(installedNames, "LibreWolf");
+            if (id == "slack") return AnyNameEqualsOrPrefix(installedNames, "Slack");
+            if (id == "signal") return AnyNameEqualsOrPrefix(installedNames, "Signal");
+            if (id == "thunderbird") return AnyNameStartsWith(installedNames, "Mozilla Thunderbird");
+            if (id == "audacity") return AnyNameStartsWith(installedNames, "Audacity");
+            if (id == "gog_galaxy") return AnyNameStartsWith(installedNames, "GOG GALAXY");
+            if (id == "ea_app") return AnyNameEqualsOrPrefix(installedNames, "EA app");
+            if (id == "ubisoft_connect") return AnyNameStartsWith(installedNames, "Ubisoft Connect");
+            if (id == "battlenet") return AnyNameEqualsOrPrefix(installedNames, "Battle.net");
+            if (id == "playnite") return AnyNameEqualsOrPrefix(installedNames, "Playnite");
+            if (id == "minecraft_launcher") return AnyNameStartsWith(installedNames, "Minecraft Launcher") || AnyIdContains(installedIds, "Microsoft.4297127D64EC6");
+            if (id == "xbox_app") return installedNames.Contains("Xbox") || AnyIdContains(installedIds, "Microsoft.GamingApp") || AnyIdContains(installedIds, "9MV0B5HZVK9Z");
+            if (id == "xbox_gamebar") return AnyNameEqualsOrPrefix(installedNames, "Xbox Game Bar") || installedNames.Contains("Game Bar") || AnyIdContains(installedIds, "Microsoft.XboxGamingOverlay") || AnyIdContains(installedIds, "9NZKPSTSNW4P");
+            if (id == "gaming_services") return AnyNameEqualsOrPrefix(installedNames, "Gaming Services") || AnyIdContains(installedIds, "Microsoft.GamingServices") || AnyIdContains(installedIds, "9MWPM2CQNLHN");
             if (id == "anydesk") return AnyNameEqualsOrPrefix(installedNames, "AnyDesk");
             if (id == "teamviewer") return AnyNameEqualsOrPrefix(installedNames, "TeamViewer");
             if (id == "parsec") return AnyNameEqualsOrPrefix(installedNames, "Parsec");
@@ -4097,11 +4238,12 @@ namespace Qinstall
                 return MakeResult(app, InstallStatus.Failed, "ID de Winget vacio");
             }
 
-            string pkgSource = GetWingetSourceName(app.Target);
+            string safeTargetId = app.Target.Replace("\"", string.Empty).Trim();
+            string pkgSource = GetWingetSourceName(safeTargetId);
             string silentFlag = silent ? " --silent" : string.Empty;
             string args = string.Format(
                 "install --id \"{0}\" --exact --source {1}{2} --accept-package-agreements --accept-source-agreements --disable-interactivity",
-                app.Target.Trim(),
+                safeTargetId,
                 pkgSource,
                 silentFlag);
 
@@ -4149,13 +4291,13 @@ namespace Qinstall
             if (exitCode == -2145844844 && pkgSource == "winget" && !_cancelRequested)
             {
                 EmitLog("[!] La ultima version de " + app.Name + " devolvio HTTP 404; intentando version anterior estable...");
-                List<string> prevVersions = await GetWingetPreviousVersionsAsync(app.Target.Trim(), 2);
+                List<string> prevVersions = await GetWingetPreviousVersionsAsync(safeTargetId, 2);
                 for (int pv = 0; pv < prevVersions.Count && !_cancelRequested; pv++)
                 {
-                    string fallbackVer = prevVersions[pv];
+                    string fallbackVer = prevVersions[pv].Replace("\"", string.Empty).Trim();
                     string prevArgs = string.Format(
                         "install --id \"{0}\" --exact --version \"{1}\" --source winget{2} --accept-package-agreements --accept-source-agreements --disable-interactivity",
-                        app.Target.Trim(),
+                        safeTargetId,
                         fallbackVer,
                         silentFlag);
                     StringBuilder prevOut = new StringBuilder();
@@ -4193,6 +4335,11 @@ namespace Qinstall
             try
             {
                 Uri uri = new Uri(app.Target.Trim());
+                if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase))
+                {
+                    return MakeResult(app, InstallStatus.Failed, "Solo se permiten URLs HTTP/HTTPS: " + app.Target);
+                }
                 string urlExt = Path.GetExtension(uri.AbsolutePath);
                 if (!string.IsNullOrWhiteSpace(urlExt) && urlExt.Length <= 5)
                 {
